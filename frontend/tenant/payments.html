@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh Toán - Cư Dân | Hệ Thống Quản Lý Chung Cư Đức Trần</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/tenant.css">
+        <link rel="stylesheet" href="../fontawesome-free-6.6.0-web/css/all.min.css">
+</head>
+<body>
+    <button class="tenant-mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+    <div class="tenant-sidebar-overlay" id="sidebarOverlay-tenant" onclick="toggleSidebar()"></div>
+
+    <div class="tenant-layout-container">
+        <aside class="tenant-sidebar-nav" id="tenantSidebar-nav">
+            <div class="tenant-sidebar-header">
+                <div class="tenant-logo-section">
+                    <div class="tenant-logo-icon"><i class="fa-solid fa-building"></i></div>
+                    <div class="tenant-logo-text"><h2>Cư Dân</h2><p>Đức Trần Apartment</p></div>
+                </div>
+            </div>
+            <nav class="tenant-nav-menu">
+                <a href="dashboard.html" class="tenant-nav-item"><span class="tenant-nav-icon"><i class="fa-solid fa-chart-bar"></i></span><span class="tenant-nav-text">Tổng Quan</span></a>
+                <a href="bills.html" class="tenant-nav-item"><span class="tenant-nav-icon"><i class="fa-solid fa-file-invoice-dollar"></i></span><span class="tenant-nav-text">Hóa Đơn</span></a>
+                <a href="debts.html" class="tenant-nav-item"><span class="tenant-nav-icon"><i class="fa-solid fa-clipboard-list"></i></span><span class="tenant-nav-text">Công Nợ</span></a>
+                <a href="payments.html" class="tenant-nav-item active-nav-tenant"><span class="tenant-nav-icon"><i class="fa-solid fa-credit-card"></i></span><span class="tenant-nav-text">Thanh Toán</span></a>
+                <a href="complaints.html" class="tenant-nav-item"><span class="tenant-nav-icon"><i class="fa-solid fa-pen-to-square"></i></span><span class="tenant-nav-text">Khiếu Nại</span></a>
+                <a href="profile.html" class="tenant-nav-item"><span class="tenant-nav-icon"><i class="fa-solid fa-user"></i></span><span class="tenant-nav-text">Thông Tin</span></a>
+            </nav>
+            <div class="tenant-sidebar-footer">
+                <button class="tenant-logout-btn" onclick="handleLogout()">                    
+                    <span><i class="fa-solid fa-person-running"></i></span>
+                    <span>Đăng Xuất</span>
+                </button>
+            </div>
+        </aside>
+
+        <main class="tenant-main-content">
+            <header class="tenant-content-header">
+                <div class="tenant-header-left">
+                    <h1>Yêu Cầu Thanh Toán</h1>
+                    <div class="tenant-breadcrumb"><span>Dashboard</span><span class="tenant-breadcrumb-separator">›</span><span>Thanh Toán</span></div>
+                </div>
+                <div class="tenant-header-right">
+                    <div class="tenant-user-info">
+                        <div class="tenant-user-avatar"><i class="fa-solid fa-circle-user"></i></div>
+                        <div class="tenant-user-details">
+                            <h3 id="userName-display">Nguyễn Văn An</h3>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="toast-container-global" id="toastContainer-tenant"></div>
+
+            <div class="tenant-payment-form fade-in-global">
+                <h2 class="tenant-form-section-title">Thông Tin Thanh Toán</h2>
+                
+                <form id="paymentForm-tenant" onsubmit="handlePaymentSubmit(event)">
+                    <div class="tenant-form-section">
+                        <label style="display: block; margin-bottom: var(--spacing-sm); font-weight: 600;">Chọn hóa đơn cần thanh toán</label>
+                        <select id="billSelect-payment" class="input-global" required onchange="updatePaymentAmount()">
+                            <option value="">-- Chọn hóa đơn --</option>
+                        </select>
+                    </div>
+
+                    <div class="tenant-form-grid">
+                        <div class="tenant-form-section">
+                            <label style="display: block; margin-bottom: var(--spacing-sm); font-weight: 600;">Tổng tiền hóa đơn</label>
+                            <input type="text" id="totalAmount-display" class="input-global" readonly placeholder="0 ₫">
+                        </div>
+                        <div class="tenant-form-section">
+                            <label style="display: block; margin-bottom: var(--spacing-sm); font-weight: 600;">Đã thanh toán</label>
+                            <input type="text" id="paidAmount-display" class="input-global" readonly placeholder="0 ₫">
+                        </div>
+                    </div>
+
+                    <div class="tenant-form-section">
+                        <label style="display: block; margin-bottom: var(--spacing-sm); font-weight: 600;">Số tiền thanh toán *</label>
+                        <input type="number" id="paymentAmount-input" class="input-global" required placeholder="Nhập số tiền" min="1000" step="1000">
+                    </div>
+
+                    <div class="tenant-form-section">
+                        <label style="display: block; margin-bottom: var(--spacing-sm); font-weight: 600;">Phương thức thanh toán *</label>
+                        <select id="paymentMethod-select" class="input-global" required>
+                            <option value="">-- Chọn phương thức --</option>
+                            <option value="Bank">Chuyển khoản ngân hàng</option>
+                            <option value="Cash">Tiền mặt</option>
+                        </select>
+                    </div>
+
+                    <div class="tenant-form-section" id="bankInfoSection-payment" style="display: none;">
+                        <div class="card-global" style="background-color: var(--color-bg-secondary);">
+                            <h4 style="margin-bottom: var(--spacing-md);">📃 Mẫu Thông Tin Chuyển Khoản</h4>
+                            <p><strong>Ngân hàng:</strong> Vietcombank</p>
+                            <p><strong>Số tài khoản:</strong> 0123456789</p>
+                            <p><strong>Chủ tài khoản:</strong> CONG TY TNHH DUC TRAN</p>
+                            <p><strong>Nội dung:</strong> <span id="transferContent-display"></span></p>
+                        </div>
+                    </div>
+
+                    <div class="tenant-form-section">
+                        <label style="display: block; margin-bottom: var(--spacing-sm); font-weight: 600;">Ghi chú</label>
+                        <textarea id="paymentNotes-textarea" class="input-global" rows="4" placeholder="Nhập ghi chú (không bắt buộc)"></textarea>
+                    </div>
+
+                    <div style="display: flex; gap: var(--spacing-md); margin-top: var(--spacing-lg);">
+                        <button type="button" class="btn-global btn-success-global" style="flex: 1;" onclick="handlePaymentSubmit(event)">
+                            <i class="fa-solid fa-money-check-dollar"></i> Gửi Yêu Cầu Thanh Toán
+                        </button>
+                        <button type="reset" class="btn-global btn-outline-global" onclick="resetForm()">
+                            <i class="fa-solid fa-arrow-rotate-left"></i> Đặt Lại
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <!-- PAYMENT HISTORY SECTION -->
+            <div class="tenant-payment-form fade-in-global" id="paymentHistory-section" style="margin-top: var(--spacing-xl);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-lg);">
+                    <h2 class="tenant-form-section-title" style="margin: 0;"><i class="fa-solid fa-clock-rotate-left" style="margin-right: var(--spacing-sm);"></i> Lịch Sử Thanh Toán</h2>
+                    <button class="btn-global btn-outline-global" onclick="loadPaymentHistory()" id="refreshHistoryBtn">
+                        <i class="fa-solid fa-rotate-right"></i> Làm mới
+                    </button>
+                </div>
+
+                <!-- Loading state -->
+
+                <!-- Empty state -->
+                <div id="paymentHistoryEmpty" style="display: none; text-align: center; padding: var(--spacing-xl) 0;">
+                    <i class="fa-solid fa-receipt" style="font-size: 3.5rem; color: var(--color-text-muted); opacity: 0.4;"></i>
+                    <p style="margin-top: var(--spacing-md); color: var(--color-text-muted); font-size: var(--font-size-md);">Bạn chưa có lịch sử thanh toán nào.</p>
+                </div>
+
+                <!-- Table -->
+                <div id="paymentHistoryTable" style="display: none; overflow-x: auto;">
+                    <table class="table-global" style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr>
+                                <th style="width: 80px;">Mã TT</th>
+                                <th style="width: 100px;">Mã HD</th>
+                                <th>Số Tiền</th>
+                                <th>Phương Thức</th>
+                                <th>Ghi Chú</th>
+                                <th>Ngày Thanh Toán</th>
+                                <th style="width: 120px;">Trạng Thái</th>
+                            </tr>
+                        </thead>
+                        <tbody id="paymentHistoryBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/api.js"></script>
+    <script>
+        let unpaidBills = [];
+        const API_BASE_URL = 'https://localhost:7214/api';
+
+        function toggleSidebar() {
+            document.getElementById('tenantSidebar-nav').classList.toggle('open-sidebar-tenant');
+            document.getElementById('sidebarOverlay-tenant').classList.toggle('active-overlay-tenant');
+        }
+
+        function handleLogout() {
+            if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
+                authService.logout();
+            }
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer-tenant');
+            const toast = document.createElement('div');
+            toast.className = `toast-global toast-${type}-global`;
+            const icons = { success: '✓', error: '⚠️', warning: '⚡', info: 'ℹ️' };
+            toast.innerHTML = `<span class="toast-icon-global">${icons[type]}</span><span>${message}</span><span class="toast-close-global" onclick="this.parentElement.remove()">×</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        async function loadUnpaidBills() {
+            try {
+                // Lấy userId từ localStorage hoặc authService
+                const userId = localStorage.getItem('departID');
+                console.log('Loading unpaid bills for Depart:', userId);
+                const response = await fetch(`${API_BASE_URL}/Debts/GetListDebts_of_Users?id=${userId}`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authService.getToken()}`
+                    }
+                });
+
+                if (response.status === 404) {
+                    throw new Error('Danh sách hóa đơn hiện đang trống hoặc không tìm thấy');
+                }
+
+                const data = await response.json();
+                console.log('Unpaid bills data:', data);
+                unpaidBills = data.filter(bill => bill.congno > 0); // Chỉ hiển thị hóa đơn còn nợ
+
+                const select = document.getElementById('billSelect-payment');
+                if (unpaidBills.length === 0) {
+                    select.innerHTML = '<option value="">Không có hóa đơn cần thanh toán</option>';
+                    showToast('Bạn đã thanh toán tất cả hóa đơn!', 'success');
+                } else {
+                    select.innerHTML = '<option value="">-- Chọn hóa đơn --</option>' + 
+                        unpaidBills.map(bill => `<option value="${bill.billId}" data-bill-id="${bill.billId}">Hóa đơn mã ${bill.billId} - ${bill.thang}/${bill.nam} - Còn lại: ${formatCurrency(bill.congno)}</option>`).join('');
+                }
+            } catch (error) {
+                console.error('Error loading unpaid bills:', error);
+                showToast('Không thể tải danh sách hóa đơn: ' + error.message, 'error');
+                
+                // Fallback to empty state
+                const select = document.getElementById('billSelect-payment');
+                select.innerHTML = '<option value="">Không thể tải dữ liệu</option>';
+            }
+        }
+
+        function updatePaymentAmount() {
+            const select = document.getElementById('billSelect-payment');
+            const selectedId = select.value;
+            const selectedOption = select.options[select.selectedIndex];
+            const bill = unpaidBills.find(b => b.billId == selectedId);
+            
+            if (bill) {
+                document.getElementById('totalAmount-display').value = formatCurrency(bill.totalAmount);
+                document.getElementById('paidAmount-display').value = formatCurrency(bill.totalAmount - bill.congno);
+                document.getElementById('paymentAmount-input').max = bill.congno;
+                document.getElementById('paymentAmount-input').value = bill.congno;
+                document.getElementById('transferContent-display').innerHTML = `Hóa đơn mã ${bill.billId} - ${bill.thang}/${bill.nam}`;
+                
+                // Store billId in a data attribute for later use
+                select.setAttribute('data-current-bill-id', bill.billId);
+            } else {
+                document.getElementById('totalAmount-display').value = '';
+                document.getElementById('paidAmount-display').value = '';
+                document.getElementById('paymentAmount-input').value = '';
+                document.getElementById('transferContent-display').innerHTML = '';
+                select.removeAttribute('data-current-bill-id');
+            }
+        }
+
+        document.getElementById('paymentMethod-select').addEventListener('change', function() {
+            document.getElementById('bankInfoSection-payment').style.display = 
+                this.value === 'Bank' ? 'block' : 'none';
+        });
+
+        async function handlePaymentSubmit(event) {
+            event.preventDefault();
+            
+            const select = document.getElementById('billSelect-payment');
+            const selectedBillId = select.getAttribute('data-current-bill-id') || select.value;
+            const amount = parseFloat(document.getElementById('paymentAmount-input').value);
+            const method = document.getElementById('paymentMethod-select').value;
+            const notes = document.getElementById('paymentNotes-textarea').value.trim();
+            
+            if (!selectedBillId || !amount || !method) {
+                showToast('Vui lòng điền đầy đủ thông tin!', 'warning');
+                return;
+            }
+
+            // Validate amount
+            const selectedBill = unpaidBills.find(b => b.billId == select.value);
+            if (selectedBill && amount > selectedBill.congno) {
+                showToast('Số tiền thanh toán không được vượt quá số tiền còn lại!', 'warning');
+                return;
+            }
+
+            if (amount < 1000) {
+                showToast('Số tiền thanh toán tối thiểu là 1,000 VNĐ!', 'warning');
+                return;
+            }
+
+            try {
+                // Prepare payload theo format API
+                const payload = {
+                    billId: parseInt(selectedBillId),
+                    amountPaid: amount,
+                    paymentMethod: method === 'Bank' ? 'Bank' : method === 'Cash' ? 'Cash' : method,
+                    note : notes,
+                    paidAt: new Date().toISOString()
+                };
+
+                // Thêm notes nếu có
+                if (notes) {
+                    payload.notes = notes;
+                }
+
+                const response = await fetch(`${API_BASE_URL}/Payments`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authService.getToken()}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.message || `Lỗi ${response.status}: Không thể gửi yêu cầu thanh toán`);
+                }
+
+                const result = await response.json();
+                
+                showToast('Yêu cầu thanh toán đã được gửi thành công!', 'success');
+                
+                setTimeout(() => {
+                    // Tải lại danh sách hóa đơn để cập nhật số dư
+                    loadUnpaidBills();
+
+                    // Refresh payment history to show new payment
+                    loadPaymentHistory();
+                    
+                    // Reset form sau khi thanh toán thành công
+                    resetForm();
+                }, 1000);
+                
+            } catch (error) {
+                console.error('Payment submission error:', error);
+                showToast('Không thể gửi yêu cầu thanh toán: ' + error.message, 'error');
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('paymentForm-tenant').reset();
+            document.getElementById('totalAmount-display').value = '';
+            document.getElementById('paidAmount-display').value = '';
+            document.getElementById('bankInfoSection-payment').style.display = 'none';
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            const d = new Date(dateStr);
+            const pad = n => String(n).padStart(2, '0');
+            return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+
+        function formatPaymentMethod(method) {
+            const map = { 'Bank': '<span class="badge-global" style="background:#3b82f6;"><i class="fa-solid fa-building-columns"></i> Chuyển khoản</span>', 'Cash': '<span class="badge-global" style="background:#10b981;"><i class="fa-solid fa-money-bill-wave"></i> Tiền mặt</span>' };
+            return map[method] || `<span class="badge-global">${method || '-'}</span>`;
+        }
+
+        async function loadPaymentHistory() {
+            const empty    = document.getElementById('paymentHistoryEmpty');
+            const table    = document.getElementById('paymentHistoryTable');
+            const tbody    = document.getElementById('paymentHistoryBody');
+            const refreshBtn = document.getElementById('refreshHistoryBtn');
+
+            empty.style.display    = 'none';
+            table.style.display    = 'none';
+            refreshBtn.disabled    = true;
+            refreshBtn.innerHTML   = '<i class="fa-solid fa-spinner fa-spin"></i> Đang tải...';
+
+            try {
+                const userId = localStorage.getItem('departID');
+                console.log('Loading payment history for userId (departID):', userId);
+                const response = await fetch(`${API_BASE_URL}/Payments/GetallbyID?id=${userId}`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authService.getToken()}`
+                    }
+                });
+
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                const data = await response.json();
+                console.log('Payment history data:', data);
+                // Filter payments belonging to the current tenant
+                // const myPayments = data.filter(p => String(p.userId) === String(userId));
+
+                // loading.style.display = 'none';
+
+                // if (myPayments.length === 0) {
+                //     empty.style.display = 'block';
+                //     return;
+                // }
+
+                // // Sort by paidAt descending (newest first)
+                // myPayments.sort((a, b) => new Date(b.paidAt) - new Date(a.paidAt));
+
+                // const totalPaid = myPayments.reduce((sum, p) => sum + (p.amountPaid || 0), 0);
+
+                tbody.innerHTML = data.map((p, idx) => `
+                    <tr style="animation: fadeInGlobal 0.3s ease both; animation-delay: ${idx * 0.05}s;">
+                        <td style="font-weight: 700; color: var(--color-primary);">#${p.paymentId}</td>
+                        <td><span style="background: var(--color-bg-secondary); padding: 2px 8px; border-radius: 4px; font-size: var(--font-size-sm);">#${p.billId}</span></td>
+                        <td style="font-weight: 700; color: var(--color-success); white-space: nowrap;">${formatCurrency(p.amountPaid)}</td>
+                        <td>${formatPaymentMethod(p.paymentMethod)}</td>
+                        <td style="color: var(--color-text-muted); font-size: var(--font-size-sm); max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${p.note || ''}">${p.note || '<em style="opacity:0.5">Không có</em>'}</td>
+                        <td style="white-space: nowrap; font-size: var(--font-size-sm);"><i class="fa-regular fa-calendar" style="margin-right: 4px; opacity: 0.6;"></i>${formatDate(p.paidAt)}</td>
+                        <td><span class="badge-global badge-paid-global" style="min-width : 165px;"><i class="fa-solid fa-hourglass"></i>  Chờ Admin Rà Soát</span></td>
+                    </tr>
+                `).join('');
+
+                // document.getElementById('totalPaidSummary').textContent = formatCurrency(totalPaid);
+                table.style.display = 'block';
+
+            } catch (error) {
+                loading.style.display = 'none';
+                console.error('Payment history error:', error);
+                showToast('Không thể tải lịch sử thanh toán: ' + error.message, 'error');
+            } finally {
+                refreshBtn.disabled  = false;
+                refreshBtn.innerHTML = '<i class="fa-solid fa-rotate-right"></i> Làm mới';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async function() {
+            if (!authService.getToken()) {
+                window.location.href = '../login.html';
+                return;
+            }
+            
+            // Load user info
+            const userObj = authService.getCurrentUser();
+            const username = (userObj && (userObj.username || userObj.name)) ? (userObj.username ?? userObj.name) : (localStorage.getItem('username') || 'Cư Dân');
+            document.getElementById('userName-display').textContent = username;
+            
+            // Load unpaid bills from API
+            await loadUnpaidBills();
+
+            // Load payment history
+            loadPaymentHistory();
+            
+            // Auto-select bill from URL parameter if exists
+            const urlParams = new URLSearchParams(window.location.search);
+            const billId = urlParams.get('billId');
+            if (billId) {
+                setTimeout(() => {
+                    const select = document.getElementById('billSelect-payment');
+                    select.value = billId;
+                    updatePaymentAmount();
+                }, 600);
+            }
+        });
+    </script>
+</body>
+</html>

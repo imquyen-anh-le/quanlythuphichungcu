@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Hệ thống quản lý chung cư Đức Trần - Giải pháp quản lý chuyên nghiệp cho căn hộ của bạn">
+    <title>Hệ Thống Quản Lý Chung Cư Đức Trần</title>
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/home.css">
+    <link rel="stylesheet" href="./fontawesome-free-6.6.0-web/css/all.css">
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero-section-home">
+        <div class="hero-content-home">
+            <h1 class="hero-title-home">Chào Mừng Đến Với<br>Hệ Thống Quản Lý Chung Cư Đức Trần <i class="fa-solid fa-bolt-lightning"></i></h1>
+            <p class="hero-subtitle-home">Giải pháp quản lý căn hộ thông minh, hiện đại và tiện lợi</p>
+            <div class="hero-buttons-home">
+                <button class="btn-hero-primary-home" onclick="navigateToLogin()">
+                    Đăng Nhập <i class="fa-solid fa-rocket"></i>
+                </button>
+                <button class="btn-hero-secondary-home" onclick="scrollToFeatures()">
+                    Tìm Hiểu Thêm <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section-home" id="features-section-home">
+        <h2 class="section-title-home"><i class="fa-solid fa-award"></i>  Tính Năng Nổi Bật</h2>
+        <div class="features-grid-home">
+            <div class="feature-card-home animate-on-scroll-home">
+                <div class="feature-icon-home">💰</div>
+                <h3 class="feature-title-home">Quản Lý Hóa Đơn</h3>
+                <p class="feature-description-home">Tự động tạo và quản lý hóa đơn hàng tháng một cách chính xác và minh bạch</p>
+            </div>
+
+            <div class="feature-card-home animate-on-scroll-home">
+                <div class="feature-icon-home">💳</div>
+                <h3 class="feature-title-home">Thanh Toán Dễ Dàng</h3>
+                <p class="feature-description-home">Ghi nhận thanh toán nhanh chóng</p>
+            </div>
+
+            <div class="feature-card-home animate-on-scroll-home">
+                <div class="feature-icon-home">👥</div>
+                <h3 class="feature-title-home">Quản Lý Cư Dân</h3>
+                <p class="feature-description-home">Theo dõi thông tin cư dân và phân bổ căn hộ hiệu quả</p>
+            </div>
+
+            <div class="feature-card-home animate-on-scroll-home">
+                <div class="feature-icon-home">📊</div>
+                <h3 class="feature-title-home">Báo Cáo Chi Tiết</h3>
+                <p class="feature-description-home">Báo cáo doanh thu, công nợ và thống kê đầy đủ</p>
+            </div>
+
+            <div class="feature-card-home animate-on-scroll-home">
+                <div class="feature-icon-home">⚡</div>
+                <h3 class="feature-title-home">Tự Động Hóa</h3>
+                <p class="feature-description-home">Tự động tính toán điện, nước dựa trên chỉ số đồng hồ</p>
+            </div>
+
+            <div class="feature-card-home animate-on-scroll-home">
+                <div class="feature-icon-home">🔔</div>
+                <h3 class="feature-title-home">Thông Báo</h3>
+                <p class="feature-description-home">Nhắc nhở hóa đơn đến hạn và xác nhận thanh toán tự động</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section-home">
+        <h2 class="section-title-home" style="color: #fff;">Thống Kê Hệ Thống</h2>
+        <div class="stats-grid-home">
+            <div class="stat-card-home">
+                <div class="stat-number-home">20+</div>
+                <div class="stat-label-home">Căn Hộ</div>
+            </div>
+            <div class="stat-card-home">
+                <div class="stat-number-home">60+</div>
+                <div class="stat-label-home">Sức chứa Cư Dân</div>
+            </div>
+            <div class="stat-card-home">
+                <div class="stat-number-home">99.9%</div>
+                <div class="stat-label-home">Độ Chính Xác</div>
+            </div>
+            <div class="stat-card-home">
+                <div class="stat-number-home">24/7</div>
+                <div class="stat-label-home">Hoạt Động</div>
+            </div>
+        </div>
+    </section>
+    <!-- Footer -->
+    <footer class="footer-home">
+        <div class="footer-content-home">
+            <div class="footer-links-home">
+                <a href="#" class="footer-link-home">Về Chúng Tôi</a>
+                <a href="#" class="footer-link-home">Dịch Vụ</a>
+                <a href="#" class="footer-link-home">Liên Hệ</a>
+                <a href="#" class="footer-link-home">Điều Khoản</a>
+            </div>
+            <p class="footer-copyright-home">
+                Chung Cư Đức Trần Sơn Tây Royal<br>
+                Điện thoại liên hệ/Hotline: 096 369 5525<br>
+                Email: ductran.11@gmail.com<br>
+                Địa chỉ trụ sở: Số 36, Quận Cầu Giấy, Thành phố Hà Nội, Việt Nam
+            </p>
+        </div>
+    </footer>
+
+    <!-- Scroll to Top Button -->
+    <button class="scroll-top-btn-home" id="scrollTopBtn-home" onclick="scrollToTop()">
+        ↑
+    </button>
+
+    <!-- JavaScript -->
+    <script>
+        // Navigation functions
+        function navigateToLogin() {
+            window.location.href = 'login.html';
+        }
+
+        function scrollToFeatures() {
+            document.getElementById('features-section-home').scrollIntoView({ 
+                behavior: 'smooth' 
+            });
+        }
+
+        function scrollToTop() {
+            window.scrollTo({ 
+                top: 0, 
+                behavior: 'smooth' 
+            });
+        }
+
+        // Scroll to top button visibility
+        window.addEventListener('scroll', function() {
+            const scrollTopBtn = document.getElementById('scrollTopBtn-home');
+            if (window.pageYOffset > 300) {
+                scrollTopBtn.classList.add('visible-home');
+            } else {
+                scrollTopBtn.classList.remove('visible-home');
+            }
+        });
+
+        // Animate elements on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible-home');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all animate-on-scroll elements
+        document.addEventListener('DOMContentLoaded', function() {
+            const animateElements = document.querySelectorAll('.animate-on-scroll-home');
+            animateElements.forEach(element => {
+                observer.observe(element);
+            });
+        });
+
+        // Add ripple effect to buttons
+        document.querySelectorAll('button').forEach(button => {
+            button.addEventListener('click', function(e) {
+                const ripple = document.createElement('span');
+                const rect = this.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                const x = e.clientX - rect.left - size / 2;
+                const y = e.clientY - rect.top - size / 2;
+                
+                ripple.style.width = ripple.style.height = size + 'px';
+                ripple.style.left = x + 'px';
+                ripple.style.top = y + 'px';
+                ripple.classList.add('ripple-effect');
+                
+                this.appendChild(ripple);
+                
+                setTimeout(() => ripple.remove(), 600);
+            });
+        });
+    </script>
+</body>
+</html>

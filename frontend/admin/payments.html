@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Thanh Toán - Admin | Hệ Thống Quản Lý Chung Cư Đức Trần</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../fontawesome-free-6.6.0-web/css/all.min.css">
+</head>
+<body>
+    <button class="admin-mobile-menu-btn" onclick="toggleAdminSidebar()">☰</button>
+    <div class="admin-sidebar-overlay" id="adminSidebarOverlay" onclick="toggleAdminSidebar()"></div>
+
+    <div class="admin-layout-container">
+        <aside class="admin-sidebar-nav" id="adminSidebar">
+            <div class="admin-sidebar-header">
+                <div class="admin-logo-section">
+                    <div class="admin-logo-icon"><i class="fa-brands fa-black-tie"></i></div>
+                    <div class="admin-logo-text">
+                        <h2>Hệ thống Quản Trị</h2>
+                        <p>Đức Trần Apartment</p>
+                    </div>
+                </div>
+            </div>
+            <nav class="admin-nav-menu">
+                <a href="dashboard.html" class="admin-nav-item"><span class="admin-nav-icon">📊</span><span class="admin-nav-text">Tổng Quan</span></a>
+                <a href="tenants.html" class="admin-nav-item"><span class="admin-nav-icon">👥</span><span class="admin-nav-text">Cư Dân</span></a>
+                <a href="apartments.html" class="admin-nav-item"><span class="admin-nav-icon">🏢</span><span class="admin-nav-text">Quản Lý Căn Hộ</span></a>
+                <a href="bills.html" class="admin-nav-item"><span class="admin-nav-icon">💰</span><span class="admin-nav-text">Hóa Đơn</span></a>
+                <a href="payments.html" class="admin-nav-item active-nav-admin"><span class="admin-nav-icon">💳</span><span class="admin-nav-text">Thanh Toán</span></a>
+                <a href="debts.html" class="admin-nav-item"><span class="admin-nav-icon">📋</span><span class="admin-nav-text">Công Nợ</span></a>
+                <a href="pricing.html" class="admin-nav-item"><span class="admin-nav-icon">💵</span><span class="admin-nav-text">Giá Dịch Vụ</span></a>
+                <a href="reports.html" class="admin-nav-item"><span class="admin-nav-icon">📈</span><span class="admin-nav-text">Báo Cáo</span></a>
+                <a href="complaints.html" class="admin-nav-item"><span class="admin-nav-icon">📢</span><span class="admin-nav-text">Khiếu Nại</span></a>
+            </nav>
+            <div class="admin-sidebar-footer">
+                <button class="admin-logout-btn" onclick="handleAdminLogout()"><span><i class="fa-solid fa-person-running"></i></span><span>Đăng Xuất</span></button>
+            </div>
+        </aside>
+
+        <main class="admin-main-content">
+            <header class="admin-content-header">
+                <div class="admin-header-left">
+                    <h1>Quản Lý Thanh Toán</h1>
+                    <div class="admin-breadcrumb"><span>Dashboard</span><span>›</span><span>Thanh Toán</span></div>
+                </div>
+            </header>
+
+            <div class="toast-container-global" id="toastContainerAdmin"></div>
+
+            <!-- Statistics Cards -->
+            <div class="admin-stats-grid" style="margin-bottom: var(--spacing-xl);">
+                <div class="admin-stat-card fade-in-global" style="animation-delay: 0.1s">
+                    <div class="admin-stat-header"><div class="admin-stat-icon">📊</div></div>
+                    <div class="admin-stat-value" id="totalPayments">0</div>
+                    <div class="admin-stat-label">Tổng Số Yêu cầu giao dịch</div>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="card-global" style="margin-bottom: var(--spacing-xl);">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--spacing-md);">
+                    <div>
+                        <label style="display: block; margin-bottom: var(--spacing-xs); font-weight: 600;">Tìm kiếm</label>
+                        <input type="text" id="searchPayments" class="input-global" placeholder="Mã GD, căn hộ, cư dân..." onkeyup="filterPayments()">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: var(--spacing-xs); font-weight: 600;">Từ ngày</label>
+                        <input type="date" id="fromDate" class="input-global" onchange="filterPayments()">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: var(--spacing-xs); font-weight: 600;">Đến ngày</label>
+                        <input type="date" id="toDate" class="input-global" onchange="filterPayments()">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: var(--spacing-xs); font-weight: 600;">Phương thức</label>
+                        <select id="methodFilter" class="input-global" onchange="filterPayments()">
+                            <option value="">Tất cả</option>
+                            <option value="Cash">Tiền mặt</option>
+                            <option value="Bank">Chuyển khoản</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payments Table -->
+            <div class="admin-table-wrapper">
+                <div class="admin-table-header">
+                    <h2 class="admin-table-title">Lịch Sử Thanh Toán</h2>
+                    <div class="admin-table-actions">
+                        <button class="btn-global btn-outline-global" onclick="refreshPayments()">Làm mới</button>
+                    </div>
+                </div>
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Mã GD</th>
+                                <th>Ngày TT</th>
+                                <th>Bill Thanh Toán</th>
+                                <th>Số Tiền</th>
+                                <th>Phương Thức</th>
+                                <th style="
+                                    min-width: 300px;
+                                    text-align: center;
+                                ">Ghi chú</th>
+                                <th>Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="paymentsTableBody">
+                            <tr><td colspan="7" style="text-align: center; padding: var(--spacing-xl);"><div class="spinner-global" style="margin: 0 auto;"></div></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Record Payment Modal -->
+    <div class="admin-modal-overlay" id="recordPaymentModal">
+        <div class="admin-modal-content" style="max-width: 600px;">
+            <div class="admin-modal-body">
+                <form id="recordPaymentForm" onsubmit="handleRecordPayment(event)">
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Hóa Đơn *</label>
+                        <select class="admin-form-input" id="paymentBill" onchange="loadBillAmount()" required>
+                            <option value="">-- Chọn hóa đơn --</option>
+                        </select>
+                    </div>
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Số Tiền Thanh Toán (VNĐ) *</label>
+                        <input type="number" class="admin-form-input" id="paymentAmount" min="0" step="1000" required>
+                    </div>
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Ngày Thanh Toán *</label>
+                        <input type="date" class="admin-form-input" id="paymentDate" required>
+                    </div>
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Phương Thức Thanh Toán *</label>
+                        <select class="admin-form-input" id="paymentMethod" required>
+                            <option value="">-- Chọn phương thức --</option>
+                            <option value="Cash">Tiền mặt</option>
+                            <option value="Bank">Chuyển khoản</option>
+                        </select>
+                    </div>
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Mã Giao Dịch / Tham Chiếu</label>
+                        <input type="text" class="admin-form-input" id="transactionRef" placeholder="Mã giao dịch (nếu có)">
+                    </div>
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Ghi Chú</label>
+                        <textarea class="admin-form-input" id="paymentNote" rows="2" placeholder="Ghi chú thêm..."></textarea>
+                    </div>
+                    <div class="admin-modal-footer">
+                        <button type="button" class="btn-global btn-outline-global" onclick="closeRecordPaymentModal()">Hủy</button>
+                        <button type="submit" class="btn-global btn-success-global">Ghi Nhận</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Payment Details Modal -->
+    <div class="admin-modal-overlay" id="viewPaymentModal">
+        <div class="admin-modal-content" style="max-width: 600px;">
+            <div class="admin-modal-header">
+                <h3 class="admin-modal-title">Chi Tiết Giao Dịch</h3>
+                <button class="admin-modal-close" onclick="closeViewPaymentModal()"><i class="fa-solid fa-circle-xmark"></i></button>
+            </div>
+            <div class="admin-modal-body" id="paymentDetailsContent">
+                <!-- Content will be dynamically loaded -->
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/api.js"></script>
+    <script>
+        let allPayments = [];
+        let unpaidBills = [];
+        const API_BASE_URL = 'https://localhost:7214/api';
+
+        function toggleAdminSidebar() {
+            document.getElementById('adminSidebar').classList.toggle('open-sidebar-admin');
+            document.getElementById('adminSidebarOverlay').classList.toggle('active-overlay-admin');
+        }
+
+        function handleAdminLogout() {
+            if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
+                authService.logout();
+            }
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainerAdmin');
+            const toast = document.createElement('div');
+            toast.className = `toast-global toast-${type}-global`;
+            const icons = { success: '<i class="fa-solid fa-circle-check"></i>', error: '<i class="fa-solid fa-triangle-exclamation"></i>', warning: '<i class="fa-solid fa-exclamation-triangle"></i>', info: '<i class="fa-solid fa-info-circle"></i>' };
+            toast.innerHTML = `<span class="toast-icon-global">${icons[type]}</span><span>${message}</span><span class="toast-close-global" onclick="this.parentElement.remove()"><i class="fa-solid fa-circle-xmark"></i></span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        async function loadPayments() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/Payments`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authService.getToken()}`
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Không thể tải danh sách thanh toán');
+                }
+
+                allPayments = await response.json();
+
+                document.getElementById('totalPayments').textContent = allPayments.length;
+                displayPayments(allPayments);
+                loadUnpaidBills();
+            } catch (error) {
+                console.error('Error loading payments:', error);
+                showToast('Không thể tải danh sách thanh toán: ' + error.message, 'error');
+                allPayments = [];
+                displayPayments([]);
+            }
+        }
+
+        function updateStatistics() {
+            document.getElementById('totalPayments').textContent = allPayments.length;
+        }
+
+        function displayPayments(payments) {
+            const tbody = document.getElementById('paymentsTableBody');
+            if (payments.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: var(--spacing-xl);">Không tìm thấy giao dịch</td></tr>';
+                return;
+            }
+
+            const methodLabels = {
+                'Cash': 'Tiền mặt',
+                'Bank': 'Chuyển khoản',
+            };
+
+            tbody.innerHTML = payments.map(p => {
+                const dateStr = p.paidAt ? new Date(p.paidAt).toLocaleDateString('vi-VN') : 'N/A';
+                const methodLabel = methodLabels[p.paymentMethod] || p.paymentMethod || 'N/A';
+                return `
+                    <tr>
+                        <td><strong>${p.paymentId}</strong></td>
+                        <td>${dateStr}</td>
+                        <td>${p.billId}</td>
+                        <td><strong>${formatCurrency(p.amountPaid)}</strong></td>
+                        <td><span class="badge-global badge-info">${methodLabel}</span></td>
+                        <td>${p.note || ''}</td>
+                        <td>
+                            <div class="admin-table-actions-cell">
+                                <button class="admin-action-btn view-btn" onclick="viewPaymentDetails(${p.paymentId})" title="Xem chi tiết"><i class="fa-solid fa-eye"></i></button>
+                                <button class="admin-action-btn" style="background:var(--success-color,#22c55e);color:#fff;" onclick="confirmAndDeletePayment(this)" title="Xác nhận thanh toán"><i class="fa-solid fa-circle-check"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterPayments() {
+            const search = document.getElementById('searchPayments').value.toLowerCase();
+            const fromDate = document.getElementById('fromDate').value;
+            const toDate = document.getElementById('toDate').value;
+            const method = document.getElementById('methodFilter').value;
+
+            const filtered = allPayments.filter(p => {
+                const dateStr = p.paidAt ? p.paidAt.substring(0, 10) : '';
+                const matchSearch = String(p.paymentId).includes(search)
+                    || String(p.billId).includes(search)
+                    || (p.paymentMethod || '').toLowerCase().includes(search)
+                    || (p.note || '').toLowerCase().includes(search);
+                    
+                const matchFromDate = !fromDate || dateStr >= fromDate;
+                const matchToDate = !toDate || dateStr <= toDate;
+                const matchMethod = !method || p.paymentMethod === method;
+                return matchSearch && matchFromDate && matchToDate && matchMethod;
+            });
+
+            displayPayments(filtered);
+        }
+
+        async function loadUnpaidBills() {
+            try {
+                // Load all bills with status PENDING or OVERDUE
+                const response = await fetch(`${API_BASE_URL}/Bills?status=PENDING,OVERDUE`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authService.getToken()}`
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Không thể tải danh sách hóa đơn');
+                }
+
+                const data = await response.json();
+                
+                // Transform API data
+                unpaidBills = data.map(b => ({
+                    id: b.billId || b.id,
+                    apartment: b.apartmentCode || b.apartment || 'N/A',
+                    tenant: b.tenantName || b.tenant || 'N/A',
+                    amount: b.totalAmount || b.total || 0,
+                    remaining: b.remainingAmount || b.totalAmount || 0
+                })).filter(b => b.remaining > 0);
+
+                const select = document.getElementById('paymentBill');
+                if (unpaidBills.length === 0) {
+                    select.innerHTML = '<option value="">Không có hóa đơn chưa thanh toán</option>';
+                } else {
+                    select.innerHTML = '<option value="">-- Chọn hóa đơn --</option>' + 
+                        unpaidBills.map(b => `<option value="${b.id}" data-amount="${b.remaining}">${b.id} - ${b.apartment} - ${b.tenant} - ${formatCurrency(b.remaining)}</option>`).join('');
+                }
+            } catch (error) {
+                console.error('Error loading unpaid bills:', error);
+                const select = document.getElementById('paymentBill');
+                select.innerHTML = '<option value="">Lỗi tải dữ liệu</option>';
+            }
+        }
+
+        function loadBillAmount() {
+            const select = document.getElementById('paymentBill');
+            const selectedOption = select.options[select.selectedIndex];
+            if (selectedOption.value) {
+                const amount = selectedOption.getAttribute('data-amount');
+                document.getElementById('paymentAmount').value = amount;
+            }
+        }
+
+        function showRecordPaymentModal() {
+            document.getElementById('recordPaymentModal').classList.add('active-modal');
+            document.getElementById('paymentDate').valueAsDate = new Date();
+        }
+
+        function closeRecordPaymentModal() {
+            document.getElementById('recordPaymentModal').classList.remove('active-modal');
+            document.getElementById('recordPaymentForm').reset();
+        }
+
+        async function handleRecordPayment(event) {
+            event.preventDefault();
+            
+            const billId = parseInt(document.getElementById('paymentBill').value);
+            const amount = parseFloat(document.getElementById('paymentAmount').value);
+            const paymentDate = document.getElementById('paymentDate').value;
+            const method = document.getElementById('paymentMethod').value;
+            const transactionRef = document.getElementById('transactionRef').value.trim();
+            const notes = document.getElementById('paymentNote').value.trim();
+
+            if (!billId || !amount || !paymentDate || !method) {
+                showToast('Vui lòng điền đầy đủ thông tin!', 'warning');
+                return;
+            }
+
+            if (amount <= 0) {
+                showToast('Số tiền phải lớn hơn 0!', 'warning');
+                return;
+            }
+
+
+            try {
+                const payload = {
+                    billId: billId,
+                    amountPaid: amount,
+                    paymentMethod: method,
+                    paidAt: new Date(paymentDate).toISOString()
+                };
+
+                if (transactionRef) payload.transactionRef = transactionRef;
+                if (notes) payload.notes = notes;
+
+                const response = await fetch(`${API_BASE_URL}/Payments`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authService.getToken()}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.message || 'Không thể ghi nhận thanh toán');
+                }
+
+                const result = await response.json();
+                showToast('Ghi nhận thanh toán thành công!', 'success');
+                closeRecordPaymentModal();
+                loadPayments();
+            } catch (error) {
+                console.error('Error recording payment:', error);
+                showToast('Lỗi: ' + error.message, 'error');
+            }
+        }
+
+        function viewPaymentDetails(paymentId) {
+            const payment = allPayments.find(p => p.paymentId === paymentId);
+            if (!payment) return;
+
+            const methodLabels = {
+                'Cash': 'Tiền mặt',
+                'Bank': 'Chuyển khoản',
+            };
+
+            const dateStr = payment.paidAt ? new Date(payment.paidAt).toLocaleString('vi-VN') : 'N/A';
+            const content = `
+                <div style="display: grid; gap: var(--spacing-md);">
+                    <div><strong>Mã giao dịch:</strong><p>${payment.paymentId}</p></div>
+                    <div><strong>Mã hóa đơn:</strong><p>${payment.billId}</p></div>
+                    <div><strong>Số tiền:</strong><p><strong style="font-size: 1.2em; color: var(--primary-color);">${formatCurrency(payment.amountPaid)}</strong></p></div>
+                    <div><strong>Phương thức:</strong><p><span class="badge-global badge-info">${methodLabels[payment.paymentMethod] || payment.paymentMethod}</span></p></div>
+                    <div><strong>Ghi chú:</strong><p>${payment.notes || '* Không có ghi chú'}</p></div>
+                    <div><strong>Ngày thanh toán:</strong><p>${dateStr}</p></div>
+                </div>
+            `;
+            document.getElementById('paymentDetailsContent').innerHTML = content;
+            document.getElementById('viewPaymentModal').classList.add('active-modal');
+        }
+
+        function closeViewPaymentModal() {
+            document.getElementById('viewPaymentModal').classList.remove('active-modal');
+        }
+
+        async function confirmAndDeletePayment(btn) {
+            const row = btn.closest('tr');
+            const paymentId = row.querySelector('td:first-child').textContent.trim();
+
+            if (!confirm(`Xác nhận thanh toán giao dịch #${paymentId}?`)) return;
+
+            try {
+
+                const response = await fetch(`${API_BASE_URL}/Payments/${paymentId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authService.getToken()}`
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Không thể xác nhận giao dịch');
+                }
+
+                // Remove row from DOM and local array
+                row.remove();
+                allPayments = allPayments.filter(p => String(p.paymentId) !== paymentId);
+                document.getElementById('totalPayments').textContent = allPayments.length;
+                showToast('Đã xác nhận thanh toán', 'success');
+            } catch (error) {
+                console.error('Error confirming payment:', error);
+                showToast('Lỗi: ' + error.message, 'error');
+            }
+        }
+
+        function exportPayments() {
+            showToast('Đang xuất dữ liệu...', 'info');
+            setTimeout(() => showToast('Xuất file thành công!', 'success'), 1000);
+        }
+
+        function refreshPayments() {
+            showToast('Đang làm mới...', 'info');
+            loadPayments().then(() => showToast('Đã cập nhật!', 'success'));
+        }
+
+        function checkAuth() {
+            const token = authService.getToken();
+            const userRole = authService.getUserRole();
+            if (!token || userRole !== 'ADMIN') {
+                window.location.href = '../login.html';
+                return false;
+            }
+            return true;
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof authService === 'undefined') {
+                const s = document.createElement('script');
+                s.src = '../js/auth.js';
+                s.onload = () => { if (checkAuth()) initPayments(); };
+                document.head.appendChild(s);
+            } else {
+                if (checkAuth()) initPayments();
+            }
+        });
+
+        function initPayments() {
+            loadPayments();
+            const today = new Date();
+            const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+            document.getElementById('fromDate').valueAsDate = firstDay;
+            document.getElementById('toDate').valueAsDate = today;
+        }
+    </script>
+</body>
+</html>

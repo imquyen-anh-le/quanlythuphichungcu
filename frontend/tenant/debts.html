@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Công Nợ - Cư Dân | Hệ Thống Quản Lý Chung Cư Đức Trần</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/tenant.css">
+        <link rel="stylesheet" href="../fontawesome-free-6.6.0-web/css/all.min.css">
+</head>
+<body>
+    <button class="tenant-mobile-menu-btn" id="mobileMenuBtn-tenant" onclick="toggleSidebar()">☰</button>
+    <div class="tenant-sidebar-overlay" id="sidebarOverlay-tenant" onclick="toggleSidebar()"></div>
+
+    <div class="tenant-layout-container">
+        <aside class="tenant-sidebar-nav" id="tenantSidebar-nav">
+            <div class="tenant-sidebar-header">
+                <div class="tenant-logo-section">
+                    <div class="tenant-logo-icon"><i class="fa-solid fa-building"></i></div>
+                    <div class="tenant-logo-text">
+                        <h2>Cư Dân</h2>
+                        <p>Đức Trần Apartment</p>
+                    </div>
+                </div>
+            </div>
+            <nav class="tenant-nav-menu">
+                <a href="dashboard.html" class="tenant-nav-item">
+                    <span class="tenant-nav-icon"><i class="fa-solid fa-chart-bar"></i></span>
+                    <span class="tenant-nav-text">Tổng Quan</span>
+                </a>
+                <a href="bills.html" class="tenant-nav-item">
+                    <span class="tenant-nav-icon"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+                    <span class="tenant-nav-text">Hóa Đơn</span>
+                    <span class="tenant-nav-badge">3</span>
+                </a>
+                <a href="debts.html" class="tenant-nav-item active-nav-tenant">
+                    <span class="tenant-nav-icon"><i class="fa-solid fa-clipboard-list"></i></span>
+                    <span class="tenant-nav-text">Công Nợ</span>
+                </a>
+                <a href="payments.html" class="tenant-nav-item">
+                    <span class="tenant-nav-icon"><i class="fa-solid fa-credit-card"></i></span>
+                    <span class="tenant-nav-text">Thanh Toán</span>
+                </a>
+                <a href="complaints.html" class="tenant-nav-item">
+                    <span class="tenant-nav-icon"><i class="fa-solid fa-pen-to-square"></i></span>
+                    <span class="tenant-nav-text">Khiếu Nại</span>
+                </a>
+                <a href="profile.html" class="tenant-nav-item">
+                    <span class="tenant-nav-icon"><i class="fa-solid fa-user"></i></span>
+                    <span class="tenant-nav-text">Thông Tin Cá Nhân</span>
+                </a>
+            </nav>
+            <div class="tenant-sidebar-footer">
+                <button class="tenant-logout-btn" onclick="handleLogout()">
+                    <span><i class="fa-solid fa-person-running"></i></span>
+                    <span>Đăng Xuất</span>
+                </button>
+            </div>
+        </aside>
+
+        <main class="tenant-main-content">
+            <header class="tenant-content-header">
+                <div class="tenant-header-left">
+                    <h1>Quản Lý Công Nợ</h1>
+                    <div class="tenant-breadcrumb">
+                        <span>Dashboard</span>
+                        <span class="tenant-breadcrumb-separator">›</span>
+                        <span>Công Nợ</span>
+                    </div>
+                </div>
+                <div class="tenant-header-right">
+                    <div class="tenant-user-info">
+                        <div class="tenant-user-avatar"><i class="fa-solid fa-circle-user"></i></div>
+                        <div class="tenant-user-details">
+                            <h3 id="userName-display">Nguyễn Văn An</h3>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="toast-container-global" id="toastContainer-tenant"></div>
+
+            <!-- Filter Section -->
+            <div class="card-global" style="margin-bottom: var(--spacing-xl);">
+                <div style="display: flex; gap: var(--spacing-md); flex-wrap: wrap; align-items: center;">
+                    <div style="min-width: 150px;">
+                        <label style="display: block; margin-bottom: var(--spacing-xs); font-size: var(--font-size-sm); font-weight: 600;">Tháng</label>
+                        <select id="monthFilter-debts" class="input-global" onchange="filterDebts()">
+                            <option value="">Tất cả</option>
+                            <option value="1">Tháng 1</option>
+                            <option value="2">Tháng 2</option>
+                            <option value="3">Tháng 3</option>
+                            <option value="4">Tháng 4</option>
+                            <option value="5">Tháng 5</option>
+                            <option value="6">Tháng 6</option>
+                            <option value="7">Tháng 7</option>
+                            <option value="8">Tháng 8</option>
+                            <option value="9">Tháng 9</option>
+                            <option value="10">Tháng 10</option>
+                            <option value="11">Tháng 11</option>
+                            <option value="12">Tháng 12</option>
+                        </select>
+                    </div>
+                    <div style="min-width: 150px;">
+                        <label style="display: block; margin-bottom: var(--spacing-xs); font-size: var(--font-size-sm); font-weight: 600;">Năm</label>
+                        <select id="yearFilter-debts" class="input-global" onchange="filterDebts()">
+                            <option value="">Tất cả</option>
+                            <option value="2026" selected>2026</option>
+                            <option value="2025">2025</option>
+                            <option value="2024">2024</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Debts Table -->
+            <div class="card-global">
+                <h2 style="margin-bottom: var(--spacing-lg); font-size: var(--font-size-xl);">Bảng Công Nợ</h2>
+                
+                <div style="overflow-x: auto;">
+                    <table class="table-global" id="debtsTable">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">STT</th>
+                                <th>Tên Khoản Thu</th>
+                                <th style="text-align: right;">Mức Nộp</th>
+                                <th style="text-align: right;">Công Nợ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="debtsTableBody">
+                            <tr>
+                                <td colspan="4" style="text-align: center; padding: var(--spacing-xl);">
+                                    <div class="spinner-global"></div>
+                                    <p style="margin-top: var(--spacing-lg);">Đang tải dữ liệu...</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr style="background-color: var(--color-bg-secondary); font-weight: 700; font-size: var(--font-size-lg);">
+                                <td colspan="3" style="text-align: right; padding: var(--spacing-md);">Tổng Công Nợ:</td>
+                                <td id="totalDebt" style="text-align: right; color: var(--color-error); padding: var(--spacing-md);">0 ₫</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- Total Paid Summary -->
+                <div style="margin-top: var(--spacing-xl); padding: var(--spacing-lg); background-color: var(--color-bg-light); border-radius: var(--border-radius); border-left: 4px solid var(--color-success);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--spacing-md);">
+                        <div>
+                            <p style="font-size: var(--font-size-sm); color: var(--color-text-secondary); margin-bottom: var(--spacing-xs);">Tổng Số Tiền Đã Đóng</p>
+                            <h3 id="totalPaid" style="font-size: var(--font-size-xxl); color: var(--color-success); margin: 0;">0 ₫</h3>
+                        </div>
+                        <div style="text-align: right;">
+                            <p style="font-size: var(--font-size-sm); color: var(--color-text-secondary); margin-bottom: var(--spacing-xs);">Số Hóa Đơn Đã Thanh Toán</p>
+                            <h3 id="paidBillsCount" style="font-size: var(--font-size-xl); color: var(--color-primary); margin: 0;">0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script>
+        let allDebts = [];
+        let allBillsData = [];
+
+        function toggleSidebar() {
+            document.getElementById('tenantSidebar-nav').classList.toggle('open-sidebar-tenant');
+            document.getElementById('sidebarOverlay-tenant').classList.toggle('active-overlay-tenant');
+        }
+
+        function handleLogout() {
+            if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
+                authService.logout();
+            }
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer-tenant');
+            const toast = document.createElement('div');
+            toast.className = `toast-global toast-${type}-global`;
+            const icons = { success: '✓', error: '⚠️', warning: '⚡', info: 'ℹ️' };
+            toast.innerHTML = `
+                <span class="toast-icon-global">${icons[type]}</span>
+                <span>${message}</span>
+                <span class="toast-close-global" onclick="this.parentElement.remove()">×</span>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        async function loadDebts() {
+            try {
+                const token = authService.getToken();
+                const userId = localStorage.getItem('departID');
+                
+                const response = await fetch(`https://localhost:7214/api/Debts/GetListDebts_of_Users?id=${userId}`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to fetch debts data');
+                }
+
+                const data = await response.json();
+                allBillsData = data;
+                
+                // Transform API data to match the format expected by displayDebts
+                allDebts = data.map(item => {
+                    const paid = item.totalAmount - item.congno;
+                    let status = 'UNPAID';
+                    if (item.congno === 0) {
+                        status = 'PAID';
+                    } else if (paid > 0) {
+                        status = 'PARTIALLY_PAID';
+                    }
+                    
+                    return {
+                        id: item.billId,
+                        name: `Hóa đơn tháng ${item.thang}/${item.nam}`,
+                        total: item.totalAmount,
+                        outstanding: item.congno,
+                        paid: paid,
+                        month: item.thang,
+                        year: item.nam,
+                        status: status
+                    };
+                });
+
+                displayDebts(allDebts);
+            } catch (error) {
+                console.error('Error loading debts:', error);
+                showToast('Không thể tải dữ liệu công nợ', 'error');
+                document.getElementById('debtsTableBody').innerHTML = `
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: var(--spacing-xl); color: var(--color-error);">
+                            Không thể tải dữ liệu. Vui lòng thử lại sau.
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        function displayDebts(debts) {
+            const tbody = document.getElementById('debtsTableBody');
+            
+            if (debts.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: var(--spacing-xl);">
+                            <div style="font-size: var(--font-size-lg); color: var(--color-text-secondary);">
+                                📋 Không có dữ liệu công nợ
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                document.getElementById('totalDebt').textContent = '0 ₫';
+                document.getElementById('totalPaid').textContent = '0 ₫';
+                document.getElementById('paidBillsCount').textContent = '0';
+                return;
+            }
+
+            let totalOutstanding = 0;
+            let totalPaidAmount = 0;
+            let paidBillsCount = 0;
+
+            tbody.innerHTML = debts.map((debt, index) => {
+                totalOutstanding += debt.outstanding;
+                totalPaidAmount += debt.paid;
+                if (debt.status === 'PAID') {
+                    paidBillsCount++;
+                }
+
+                const outstandingClass = debt.outstanding === 0 ? 'color: var(--color-success);' : 'color: var(--color-error); font-weight: 600;';
+                
+                return `
+                    <tr>
+                        <td style="text-align: center;">${index + 1}</td>
+                        <td>
+                            <div style="font-weight: 600;">${debt.name}</div>
+                            <div style="font-size: var(--font-size-xs); color: var(--color-text-secondary); margin-top: var(--spacing-xs);">
+                                Mã: ${debt.id}
+                            </div>
+                        </td>
+                        <td style="text-align: right; font-weight: 600;">${formatCurrency(debt.total)}</td>
+                        <td style="text-align: right; ${outstandingClass}">${formatCurrency(debt.outstanding)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('totalDebt').textContent = formatCurrency(totalOutstanding);
+            document.getElementById('totalPaid').textContent = formatCurrency(totalPaidAmount);
+            document.getElementById('paidBillsCount').textContent = paidBillsCount;
+        }
+
+        function filterDebts() {
+            const monthFilter = document.getElementById('monthFilter-debts').value;
+            const yearFilter = document.getElementById('yearFilter-debts').value;
+            const periodFilter = document.getElementById('periodFilter-debts').value;
+
+            let filtered = [...allDebts];
+
+            // Apply period filter first
+            if (periodFilter) {
+                const now = new Date();
+                const currentMonth = now.getMonth() + 1;
+                const currentYear = now.getFullYear();
+
+                switch(periodFilter) {
+                    case 'thisMonth':
+                        filtered = filtered.filter(debt => debt.month === currentMonth && debt.year === currentYear);
+                        break;
+                    case 'lastMonth':
+                        const lastMonth = currentMonth === 1 ? 12 : currentMonth - 1;
+                        const lastMonthYear = currentMonth === 1 ? currentYear - 1 : currentYear;
+                        filtered = filtered.filter(debt => debt.month === lastMonth && debt.year === lastMonthYear);
+                        break;
+                    case 'last3Months':
+                        filtered = filtered.filter(debt => {
+                            const debtDate = new Date(debt.year, debt.month - 1);
+                            const threeMonthsAgo = new Date();
+                            threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
+                            return debtDate >= threeMonthsAgo;
+                        });
+                        break;
+                    case 'last6Months':
+                        filtered = filtered.filter(debt => {
+                            const debtDate = new Date(debt.year, debt.month - 1);
+                            const sixMonthsAgo = new Date();
+                            sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+                            return debtDate >= sixMonthsAgo;
+                        });
+                        break;
+                    case 'thisYear':
+                        filtered = filtered.filter(debt => debt.year === currentYear);
+                        break;
+                }
+            } else {
+                // Apply manual filters
+                if (monthFilter) {
+                    filtered = filtered.filter(debt => debt.month === parseInt(monthFilter));
+                }
+                if (yearFilter) {
+                    filtered = filtered.filter(debt => debt.year === parseInt(yearFilter));
+                }
+            }
+
+            displayDebts(filtered);
+        }
+
+        function checkAuth() {
+            const token = authService.getToken();
+            if (!token) {
+                window.location.href = '../login.html';
+                return false;
+            }
+            const userObj = authService.getCurrentUser();
+            const username = (userObj && (userObj.username || userObj.name)) ? (userObj.username ?? userObj.name) : (localStorage.getItem('username') || 'Cư Dân');
+            document.getElementById('userName-display').textContent = username;
+            return true;
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (checkAuth()) {
+                loadDebts();
+            }
+        });
+    </script>
+</body>
+</html>

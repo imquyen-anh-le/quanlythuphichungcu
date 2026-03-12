@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Cư Dân - Admin | Hệ Thống Quản Lý Chung Cư Đức Trần</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../fontawesome-free-6.6.0-web/css/all.min.css">
+</head>
+<body>
+    <button class="admin-mobile-menu-btn" onclick="toggleAdminSidebar()">☰</button>
+    <div class="admin-sidebar-overlay" id="adminSidebarOverlay" onclick="toggleAdminSidebar()"></div>
+
+    <div class="admin-layout-container">
+        <aside class="admin-sidebar-nav" id="adminSidebar">
+            <div class="admin-sidebar-header">
+                <div class="admin-logo-section">
+                    <div class="admin-logo-icon"><i class="fa-brands fa-black-tie"></i></div>
+                    <div class="admin-logo-text">
+                        <h2>Hệ thống Quản Trị</h2>
+                        <p>Đức Trần Apartment</p>
+                    </div>
+                </div>
+            </div>
+            <nav class="admin-nav-menu">
+                <a href="dashboard.html" class="admin-nav-item"><span class="admin-nav-icon">📊</span><span class="admin-nav-text">Tổng Quan</span></a>
+                <a href="tenants.html" class="admin-nav-item active-nav-admin"><span class="admin-nav-icon">👥</span><span class="admin-nav-text">Cư Dân</span></a>
+                <a href="apartments.html" class="admin-nav-item"><span class="admin-nav-icon">🏢</span><span class="admin-nav-text">Quản Lý Căn Hộ</span></a>
+                <a href="bills.html" class="admin-nav-item"><span class="admin-nav-icon">💰</span><span class="admin-nav-text">Hóa Đơn</span></a>
+                <a href="payments.html" class="admin-nav-item"><span class="admin-nav-icon">💳</span><span class="admin-nav-text">Thanh Toán</span></a>
+                <a href="debts.html" class="admin-nav-item"><span class="admin-nav-icon">📋</span><span class="admin-nav-text">Công Nợ</span></a>
+                <a href="pricing.html" class="admin-nav-item"><span class="admin-nav-icon">💵</span><span class="admin-nav-text">Giá Dịch Vụ</span></a>
+                <a href="reports.html" class="admin-nav-item"><span class="admin-nav-icon">📈</span><span class="admin-nav-text">Báo Cáo</span></a>
+                <a href="complaints.html" class="admin-nav-item"><span class="admin-nav-icon">📢</span><span class="admin-nav-text">Khiếu Nại</span></a>
+            </nav>
+            <div class="admin-sidebar-footer">
+                <button class="admin-logout-btn" onclick="handleAdminLogout()"><span><i class="fa-solid fa-person-running"></i></span><span>Đăng Xuất</span></button>
+            </div>
+        </aside>
+
+        <main class="admin-main-content">
+            <header class="admin-content-header">
+                <div class="admin-header-left">
+                    <h1>Quản Lý Cư Dân</h1>
+                    <div class="admin-breadcrumb"><span>Dashboard</span><span>›</span><span>Cư Dân</span></div>
+                </div>
+                <div class="admin-header-actions">
+                    <button class="btn-global btn-primary-global" onclick="showAddTenantModal()">
+                        <i class="fa-solid fa-circle-plus"></i> Thêm Cư Dân
+                    </button>
+                </div>
+            </header>
+
+            <div class="toast-container-global" id="toastContainerAdmin"></div>
+
+            <!-- Filter Section -->
+            <div class="card-global" style="margin-bottom: var(--spacing-xl);">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--spacing-md);">
+                    <div>
+                        <label style="display: block; margin-bottom: var(--spacing-xs); font-weight: 600;">Tìm kiếm</label>
+                        <input type="text" id="searchTenants" class="input-global" placeholder="Tên, số điện thoại, căn hộ..." onkeyup="filterTenants()">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: var(--spacing-xs); font-weight: 600;">Trạng thái</label>
+                        <select id="statusFilter" class="input-global" onchange="filterTenants()">
+                            <option value="">Tất cả</option>
+                            <option value="ACTIVE">Đang hoạt động</option>
+                            <option value="INACTIVE">Không hoạt động</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tenants Table -->
+            <div class="admin-table-wrapper">
+                <div class="admin-table-header">
+                    <h2 class="admin-table-title"><i class="fa-solid fa-list-ul"></i>  Danh Sách Cư Dân</h2>
+                </div>
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Mã</th>
+                                <th>Họ và Tên</th>
+                                <th>Căn Hộ</th>
+                                <th>Điện Thoại</th>
+                                <th>Email</th>
+                                <th>Trạng Thái</th>
+                                <th>Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tenantsTableBody">
+                            <tr><td colspan="7" style="text-align: center; padding: var(--spacing-xl);"><div class="spinner-global" style="margin: 0 auto;"></div></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Tenant Modal -->
+    <div class="admin-modal-overlay" id="addTenantModal">
+        <div class="admin-modal-content">
+            <div class="admin-modal-header">
+                <h3 class="admin-modal-title">Thêm Cư Dân Mới</h3>
+                <button class="admin-modal-close" onclick="closeAddTenantModal()"><i class="fa-solid fa-circle-xmark"></i></button>
+            </div>
+            <div class="admin-modal-body">
+                <form id="addTenantForm" onsubmit="handleAddTenant(event)">
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Họ và Tên *</label>
+                        <input type="text" id="addTenantName" class="admin-form-input" required>
+                    </div>
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Chọn Loại Căn Hộ *</label>
+                        <select id="addApartmentTypeSelect" class="admin-form-input" onchange="onApartmentTypeChange()" required>
+                            <option value="">-- Chọn Loại Căn Hộ --</option>
+                            <option value="Available"> Căn hộ mới </option>
+                            <option value="Occupied"> Căn hộ đã thuê/mua </option>
+                        </select>
+                    </div>
+                    <div class="admin-form-group" id="contractTypeGroup" style="display: none;">
+                        <label class="admin-form-label">Hình Thức Hợp Đồng *</label>
+                        <select id="addContractTypeSelect" class="admin-form-input">
+                            <option value="OWN">Mua (OWN)</option>
+                            <option value="RENT">Thuê (RENT)</option>
+                        </select>
+                    </div>
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Căn Hộ *</label>
+                        <select id="addApartmentSelect" class="admin-form-input" required>
+                            <option value="">-- Chọn loại căn hộ trước --</option>
+                        </select>
+                    </div>
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Điện Thoại *</label>
+                        <input type="tel" id="addTenantPhone" class="admin-form-input" required>
+                    </div>
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Email</label>
+                        <input type="email" id="addTenantEmail" class="admin-form-input">
+                    </div>
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Mật Khẩu *</label>
+                        <input type="text" id="addTenantPassword" class="admin-form-input" required>
+                    </div>
+                    <div class="admin-modal-footer">
+                        <button type="button" class="btn-global btn-outline-global" onclick="closeAddTenantModal()">Hủy</button>
+                        <button type="submit" class="btn-global btn-success-global">Thêm Cư Dân</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- Edit Tenant Modal -->
+    <div class="admin-modal-overlay" id="editTenantModal">
+        <div class="admin-modal-content">
+            <div class="admin-modal-header">
+                <h3 class="admin-modal-title">Chỉnh Sửa Thông Tin Cư Dân</h3>
+                <button class="admin-modal-close" onclick="closeEditTenantModal()"><i class="fa-solid fa-circle-xmark"></i></button>
+            </div>
+            <div class="admin-modal-body">
+                <form id="editTenantForm" onsubmit="handleEditTenant(event)">
+                    <input type="hidden" id="editTenantId">
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Họ và Tên *</label>
+                        <input type="text" id="editTenantName" class="admin-form-input" required>
+                    </div>
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Điện Thoại *</label>
+                        <input type="tel" id="editTenantPhone" class="admin-form-input" required>
+                    </div>
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Email</label>
+                        <input type="email" id="editTenantEmail" class="admin-form-input">
+                    </div>
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Trạng Thái</label>
+                        <select id="editTenantStatus" class="admin-form-input">
+                            <option value="Active">Hoạt động</option>
+                            <option value="Inactive">Ngưng</option>
+                        </select>
+                    </div>
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Căn hộ</label>
+                        <select id="editTenantApartment" class="admin-form-input">
+                        </select>
+                    </div>
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Mật Khẩu mới (để trống nếu không đổi)</label>
+                        <input type="text" id="editTenantPassword" class="admin-form-input" placeholder="Để trống nếu không thay đổi">
+                    </div>
+                    <div class="admin-modal-footer">
+                        <button type="button" class="btn-global btn-outline-global" onclick="closeEditTenantModal()">Hủy</button>
+                        <button type="submit" class="btn-global btn-primary-global">Lưu thay đổi</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script>
+        let allTenants = [];
+
+        function toggleAdminSidebar() {
+            document.getElementById('adminSidebar').classList.toggle('open-sidebar-admin');
+            document.getElementById('adminSidebarOverlay').classList.toggle('active-overlay-admin');
+        }
+
+        function handleAdminLogout() {
+            if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
+                authService.logout();
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainerAdmin');
+            const toast = document.createElement('div');
+            toast.className = `toast-global toast-${type}-global`;
+            const icons = { success: '<i class="fa-solid fa-circle-check"></i>', error: '<i class="fa-solid fa-triangle-exclamation"></i>', warning: '<i class="fa-solid fa-exclamation-triangle"></i>', info: '<i class="fa-solid fa-info-circle"></i>' };
+            toast.innerHTML = `<span class="toast-icon-global">${icons[type]}</span><span>${message}</span><span class="toast-close-global" onclick="this.parentElement.remove()"><i class="fa-solid fa-circle-xmark"></i></span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        async function loadTenants() {
+            document.getElementById('tenantsTableBody').innerHTML =
+                '<tr><td colspan="7" style="text-align: center; padding: var(--spacing-xl);"><div class="spinner-global" style="margin: 0 auto;"></div><p style="margin-top: 8px; color: var(--text-secondary);">Đang tải dữ liệu...</p></td></tr>';
+            try {
+                const config = authService.getFetchConfig({ method: 'GET' });
+                const response = await fetch('https://localhost:7214/api/Users/admin/getlisttenant', config);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+
+                allTenants = data.map(t => ({
+                    id: t.userId,
+                    name: t.username,
+                    phone: t.phone || 'N/A',
+                    email: t.email || 'N/A',
+                    role: t.role,
+                    status: (t.status || '').toUpperCase(),
+                    createdAt: t.createdAt,
+                    departID: t.departID,
+                    apartment: t.apartment_name || 'Chưa Thuê/Mua'
+                }));
+
+                displayTenants(allTenants);
+            } catch (error) {
+                console.error('Error loading tenants:', error);
+                showToast('Lỗi khi tải danh sách cư dân!', 'error');
+                document.getElementById('tenantsTableBody').innerHTML =
+                    '<tr><td colspan="7" style="text-align: center; padding: var(--spacing-xl); color: var(--danger-color);">'
+                    + '<i class="fa-solid fa-exclamation-triangle" style="font-size: 2rem;"></i><br>'
+                    + '<strong>Không thể tải dữ liệu!</strong></td></tr>';
+            }
+        }
+
+        function displayTenants(tenants) {
+            const tbody = document.getElementById('tenantsTableBody');
+            if (tenants.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: var(--spacing-xl);">Không tìm thấy cư dân</td></tr>';
+                return;
+            }
+            console.log('Displaying tenants:', tenants);
+            tbody.innerHTML = tenants.map(t => `
+                <tr data-tenant-id="${t.id}">
+                    <td>${t.id}</td>
+                    <td>${t.name}</td>
+                    <td iddepart="${t.departID}">${t.apartment}</td>
+                    <td>${t.phone}</td>
+                    <td>${t.email}</td>
+                    <td><span class="badge-global ${t.status === 'ACTIVE' ? 'badge-paid-global' : 'badge-error-global'}">${t.status === 'ACTIVE' ? 'Hoạt động' : 'Ngưng'}</span></td>
+                    <td>
+                        <div class="admin-table-actions-cell">
+                            <button class="admin-action-btn edit-btn" onclick="openEditTenantModal('${t.id}')"><i class="fa-solid fa-pen-to-square"></i></button>
+                            <button class="admin-action-btn delete-btn" onclick="deleteTenant('${t.id}', this)"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterTenants() {
+            const search = document.getElementById('searchTenants').value.toLowerCase();
+            const status = document.getElementById('statusFilter').value;
+
+            const filtered = allTenants.filter(t => {
+                const matchSearch = t.name.toLowerCase().includes(search) || t.phone.includes(search) || t.apartment.toLowerCase().includes(search);
+                const matchStatus = !status || t.status === status;
+                return matchSearch && matchStatus;
+            });
+
+            displayTenants(filtered);
+        }
+
+        let allApartmentsCache = [];
+
+        async function loadApartmentOptions(statusFilter = '') {
+            const selectEl = document.getElementById('addApartmentSelect');
+            if (!statusFilter) {
+                selectEl.innerHTML = '<option value="">-- Chọn loại căn hộ trước --</option>';
+                return;
+            }
+            try {
+                const config = authService.getFetchConfig({ method: 'GET' });
+                const url = `https://localhost:7214/api/Apartments/getDepartbyStatus?status=${encodeURIComponent(statusFilter)}`;
+                const response = await fetch(url, config);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const apartments = await response.json();
+                if (!apartments || apartments.length === 0) {
+                    selectEl.innerHTML = '<option value="">-- Không có căn hộ phù hợp --</option>';
+                    return;
+                }
+                selectEl.innerHTML = '<option value="">-- Chọn căn hộ --</option>'
+                    + apartments.map(a =>
+                        `<option value="${a.apartment_name}" data-depart-id="${a.departID}">${a.apartment_name} (Tầng ${a.floor})</option>`
+                    ).join('');
+            } catch (error) {
+                console.error('Lỗi tải danh sách căn hộ:', error);
+                selectEl.innerHTML = '<option value="">-- Không tải được danh sách --</option>';
+            }
+        }
+
+        function onApartmentTypeChange() {
+            const type = document.getElementById('addApartmentTypeSelect').value;
+            const contractTypeGroup = document.getElementById('contractTypeGroup');
+            const apartmentSelect   = document.getElementById('addApartmentSelect');
+
+            if (type === 'Available') {
+                contractTypeGroup.style.display = 'block';
+                document.getElementById('addContractTypeSelect').required = true;
+                loadApartmentOptions('Available');
+            } else if (type === 'Occupied') {
+                contractTypeGroup.style.display = 'none';
+                document.getElementById('addContractTypeSelect').required = false;
+                loadApartmentOptions('Occupied');
+            } else {
+                contractTypeGroup.style.display = 'none';
+                document.getElementById('addContractTypeSelect').required = false;
+                apartmentSelect.innerHTML = '<option value="">-- Chọn loại căn hộ trước --</option>';
+            }
+        }
+
+        function showAddTenantModal() {
+            document.getElementById('addTenantModal').classList.add('active-modal');
+            // Reset form state
+            document.getElementById('contractTypeGroup').style.display = 'none';
+            document.getElementById('addContractTypeSelect').required = false;
+            document.getElementById('addApartmentSelect').innerHTML = '<option value="">-- Chọn loại căn hộ trước --</option>';
+            // Tiền tải cache apartments
+            allApartmentsCache = [];
+        }
+
+        function closeAddTenantModal() {
+            document.getElementById('addTenantModal').classList.remove('active-modal');
+            document.getElementById('addTenantForm').reset();
+            document.getElementById('contractTypeGroup').style.display = 'none';
+            document.getElementById('addContractTypeSelect').required = false;
+            document.getElementById('addApartmentSelect').innerHTML = '<option value="">-- Chọn loại căn hộ trước --</option>';
+            allApartmentsCache = [];
+        }
+
+        async function handleAddTenant(event) {
+            event.preventDefault();
+
+            const name         = document.getElementById('addTenantName').value.trim();
+            const phone        = document.getElementById('addTenantPhone').value.trim();
+            const email        = document.getElementById('addTenantEmail').value.trim();
+            const password     = document.getElementById('addTenantPassword').value.trim();
+            const apartmentType = document.getElementById('addApartmentTypeSelect').value;
+
+            // Lấy thông tin căn hộ đã chọn
+            const apartmentSelect  = document.getElementById('addApartmentSelect');
+            const selectedOpt      = apartmentSelect.options[apartmentSelect.selectedIndex];
+            const apartmentName    = selectedOpt ? selectedOpt.value : '';
+            const departID         = selectedOpt ? parseInt(selectedOpt.getAttribute('data-depart-id')) : null;
+            const contractType     = document.getElementById('addContractTypeSelect').value; // 'OWN' hoặc 'RENT'
+
+            // Validate: nếu là Available thì phải chọn căn hộ
+            if (apartmentType === 'Available' && !departID) {
+                showToast('Vui lòng chọn căn hộ!', 'warning');
+                return;
+            }
+
+            const userPayload = {
+                username:  name,
+                phone:     phone,
+                email:     email,
+                role:      'Tenant',
+                password:  password,
+                createdAt: new Date().toISOString()
+            };
+
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Đang thêm...';
+
+            try {
+                // Bước 1: Tạo user
+                const userConfig = authService.getFetchConfig({
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(userPayload)
+                });
+                const userRes = await fetch('https://localhost:7214/api/Users', userConfig);
+                if (!userRes.ok) {
+                    const errText = await userRes.text();
+                    throw new Error(errText || `HTTP ${userRes.status}`);
+                }
+
+                // API trả về newId (long)
+                const newId = await userRes.json();
+
+                // Bước 2: Nếu chọn căn hộ mới thì tạo TenantApartment
+                if (apartmentType === 'Available' && departID) {
+                    submitBtn.textContent = 'Đang gán căn hộ...';
+                    const now = new Date().toISOString();
+                    const endDate = new Date();
+                    endDate.setFullYear(endDate.getFullYear() + 1);
+
+                    const taPayload = {
+                        userId:       newId,
+                        departID:     departID,
+                        contractType: contractType,
+                        startDate:    now,
+                        endDate:      endDate.toISOString(),
+                        isActive:     true
+                    };
+
+                    const taConfig = authService.getFetchConfig({
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(taPayload)
+                    });
+                    const taRes = await fetch('https://localhost:7214/api/TenantApartments', taConfig);
+                    if (!taRes.ok) {
+                        const errText = await taRes.text();
+                        // User đã tạo thành công, chỉ cảnh báo lỗi gán căn hộ
+                        showToast(`Tạo user thành công nhưng lỗi gán căn hộ: ${errText}`, 'warning');
+                    }
+                }
+
+                // Cập nhật UI
+                const newTenant = {
+                    id:        newId,
+                    name,
+                    phone:     phone || 'N/A',
+                    email:     email || 'N/A',
+                    role:      'Tenant',
+                    status:    'ACTIVE',
+                    apartment: apartmentName || 'Chưa Thuê/Mua'
+                };
+                allTenants.unshift(newTenant);
+
+                const tbody = document.getElementById('tenantsTableBody');
+                const newRow = document.createElement('tr');
+                newRow.setAttribute('data-tenant-id', newId);
+                newRow.style.opacity = '0';
+                newRow.style.transition = 'opacity 0.3s';
+                newRow.innerHTML = `
+                    <td>${newId}</td>
+                    <td>${name}</td>
+                    <td iddepart="${departID}">${newTenant.apartment}</td>
+                    <td>${newTenant.phone}</td>
+                    <td>${newTenant.email}</td>
+                    <td><span class="badge-global badge-paid-global">Hoạt động</span></td>
+                    <td>
+                        <div class="admin-table-actions-cell">
+                            <button class="admin-action-btn edit-btn" onclick="openEditTenantModal('${newId}')"><i class="fa-solid fa-pen-to-square"></i></button>
+                            <button class="admin-action-btn delete-btn" onclick="deleteTenant('${newId}', this)"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </td>`;
+
+                const emptyRow = tbody.querySelector('td[colspan]');
+                if (emptyRow) tbody.innerHTML = '';
+                tbody.insertBefore(newRow, tbody.firstChild);
+                requestAnimationFrame(() => { newRow.style.opacity = '1'; });
+
+                showToast('Thêm cư dân thành công!', 'success');
+                closeAddTenantModal();
+            } catch (error) {
+                console.error('Lỗi thêm cư dân:', error);
+                showToast(`Lỗi khi thêm cư dân: ${error.message}`, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Thêm Cư Dân';
+            }
+        }
+
+        async function loadAllApartmentsForEdit(currentDepartID) {
+            const selectEl = document.getElementById('editTenantApartment');
+            selectEl.innerHTML = '<option value="">-- Đang tải căn hộ... --</option>';
+            try {
+                const config = authService.getFetchConfig({ method: 'GET' });
+                const response = await fetch('https://localhost:7214/api/Apartments', config);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const apartments = await response.json();
+                selectEl.innerHTML = '<option value="">-- Giữ nguyên căn hộ --</option>'
+                    + apartments.map(a =>
+                        `<option value="${a.departID}" ${String(a.departID) === String(currentDepartID) ? 'selected' : ''}>
+                            ${a.apartment_name}
+                        </option>`
+                    ).join('');
+            } catch (error) {
+                console.error('Lỗi tải danh sách căn hộ:', error);
+                selectEl.innerHTML = '<option value="">-- Không tải được danh sách --</option>';
+            }
+        }
+
+        function openEditTenantModal(id) {
+            const tenant = allTenants.find(t => String(t.id) === String(id));
+            if (!tenant) { showToast('Không tìm thấy thông tin cư dân!', 'error'); return; }
+
+            document.getElementById('editTenantId').value = tenant.id;
+            document.getElementById('editTenantName').value = tenant.name;
+            document.getElementById('editTenantPhone').value = tenant.phone !== 'N/A' ? tenant.phone : '';
+            document.getElementById('editTenantEmail').value = tenant.email !== 'N/A' ? tenant.email : '';
+            document.getElementById('editTenantStatus').value =
+                tenant.status === 'ACTIVE' ? 'Active' : 'Inactive';
+            document.getElementById('editTenantPassword').value = '';
+
+            // Lấy departID hiện tại từ DOM (attribute iddepart trên <td> của row)
+            const row = document.querySelector(`tr[data-tenant-id="${id}"]`);
+            const currentDepartID = row ? row.querySelector('td[iddepart]')?.getAttribute('iddepart') : null;
+            // Lưu vào hidden field để dùng khi submit
+            document.getElementById('editTenantId').setAttribute('data-old-depart-id', currentDepartID || '');
+
+            loadAllApartmentsForEdit(currentDepartID);
+            document.getElementById('editTenantModal').classList.add('active-modal');
+        }
+
+        function closeEditTenantModal() {
+            document.getElementById('editTenantModal').classList.remove('active-modal');
+            document.getElementById('editTenantForm').reset();
+        }
+
+        async function handleEditTenant(event) {
+            event.preventDefault();
+            const editIdEl = document.getElementById('editTenantId');
+            const id           = editIdEl.value;
+            const oldDepartID  = editIdEl.getAttribute('data-old-depart-id');
+            const name         = document.getElementById('editTenantName').value.trim();
+            const phone        = document.getElementById('editTenantPhone').value.trim();
+            const email        = document.getElementById('editTenantEmail').value.trim();
+            const status       = document.getElementById('editTenantStatus').value;
+            const password     = document.getElementById('editTenantPassword').value.trim();
+            const newDepartID  = document.getElementById('editTenantApartment').value; // '' nếu không đổi
+
+            const payload = { username: name, phone, email, status };
+            if (password) payload.password = password;
+
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Đang lưu...';
+
+            try {
+                // Bước 1: Cập nhật thông tin user
+                const userConfig = authService.getFetchConfig({
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const userRes = await fetch(`https://localhost:7214/api/Users/${id}`, userConfig);
+                if (!userRes.ok) throw new Error(`HTTP ${userRes.status}`);
+
+                // Bước 2: Cập nhật căn hộ nếu người dùng chọn căn hộ mới khác căn hộ cũ
+                let updatedApartmentName = null;
+                let updatedDepartID = oldDepartID;
+                if (newDepartID && newDepartID !== oldDepartID) {
+                    submitBtn.textContent = 'Đang cập nhật căn hộ...';
+                    const taUrl = `https://localhost:7214/api/TenantApartments/TenantApartments/update_by2id?userId=${id}&departID=${oldDepartID}&departIDud=${newDepartID}`;
+                    const taConfig = authService.getFetchConfig({ method: 'PUT' });
+                    const taRes = await fetch(taUrl, taConfig);
+                    if (!taRes.ok) {
+                        const errText = await taRes.text();
+                        showToast(`Cập nhật user thành công nhưng lỗi cập nhật căn hộ: ${errText}`, 'warning');
+                    } else {
+                        // Lấy tên căn hộ mới để cập nhật UI
+                        const selectedOpt = document.getElementById('editTenantApartment').options[
+                            document.getElementById('editTenantApartment').selectedIndex
+                        ];
+                        updatedApartmentName = selectedOpt ? selectedOpt.textContent.trim() : null;
+                        updatedDepartID = newDepartID;
+                    }
+                }
+
+                // Cập nhật allTenants trong bộ nhớ
+                const tenantIndex = allTenants.findIndex(t => String(t.id) === String(id));
+                if (tenantIndex !== -1) {
+                    allTenants[tenantIndex] = {
+                        ...allTenants[tenantIndex],
+                        name,
+                        phone:    phone || 'N/A',
+                        email:    email || 'N/A',
+                        status:   status.toUpperCase(),
+                        departID: updatedDepartID,
+                        ...(updatedApartmentName ? { apartment: updatedApartmentName } : {})
+                    };
+                }
+
+                // Cập nhật DOM trực tiếp trên hàng tương ứng
+                const row = document.querySelector(`tr[data-tenant-id="${id}"]`);
+                if (row) {
+                    const cells = row.querySelectorAll('td');
+                    cells[1].textContent = name;
+                    if (updatedApartmentName) {
+                        cells[2].textContent = updatedApartmentName;
+                        cells[2].setAttribute('iddepart', updatedDepartID);
+                        // Cập nhật data-old-depart-id cho lần chỉnh sửa tiếp theo
+                        editIdEl.setAttribute('data-old-depart-id', updatedDepartID);
+                    }
+                    cells[3].textContent = phone || 'N/A';
+                    cells[4].textContent = email || 'N/A';
+                    const badge = cells[5].querySelector('span');
+                    const isActive = status.toUpperCase() === 'ACTIVE';
+                    badge.className = `badge-global ${isActive ? 'badge-paid-global' : 'badge-error-global'}`;
+                    badge.textContent = isActive ? 'Hoạt động' : 'Ngưng';
+                }
+
+                showToast('Cập nhật thông tin cư dân thành công!', 'success');
+                closeEditTenantModal();
+            } catch (error) {
+                console.error('Lỗi cập nhật cư dân:', error);
+                showToast('Lỗi khi cập nhật thông tin cư dân!', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Lưu thay đổi';
+            }
+        }
+
+        async function deleteTenant(id, btn) {
+            if (!confirm('Bạn có chắc chắn muốn xóa cư dân này?')) return;
+
+            btn.disabled = true;
+            try {
+                const config = authService.getFetchConfig({ method: 'DELETE' });
+                const response = await fetch(`https://localhost:7214/api/Users/${id}`, config);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                // Xóa khỏi allTenants
+                allTenants = allTenants.filter(t => String(t.id) !== String(id));
+
+                // Xóa trực tiếp hàng khỏi DOM
+                const row = document.querySelector(`tr[data-tenant-id="${id}"]`);
+                if (row) {
+                    row.style.transition = 'opacity 0.3s';
+                    row.style.opacity = '0';
+                    setTimeout(() => row.remove(), 300);
+                }
+
+                showToast('Đã xóa cư dân thành công!', 'success');
+            } catch (error) {
+                console.error('Lỗi xóa cư dân:', error);
+                showToast('Lỗi khi xóa cư dân!', 'error');
+                btn.disabled = false;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const userObj = authService.getCurrentUser();
+            if (!authService || !authService.getToken) {
+                const s = document.createElement('script');
+                s.src = '../js/auth.js';
+                s.onload = () => { if (authService.getToken() && authService.getUserRole() === 'ADMIN') loadTenants(); else window.location.href = '../login.html'; };
+                document.head.appendChild(s);
+                return;
+            }
+            if (!authService.getToken() || authService.getUserRole() !== 'ADMIN') {
+                window.location.href = '../login.html';
+                return;
+            }
+            loadTenants();
+        });
+    </script>
+</body>
+</html>

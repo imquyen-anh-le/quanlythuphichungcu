@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Đăng nhập vào hệ thống quản lý chung cư Đức Trần">
+    <title>Đăng Nhập - Hệ Thống Quản Lý Chung Cư Đức Trần</title>
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="fontawesome-free-6.6.0-web/css/all.min.css">
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay-login" id="loadingOverlay-login">
+        <div class="loading-spinner-content">
+            <div class="spinner-global"></div>
+            <div class="loading-text-login">Đang đăng nhập...</div>
+        </div>
+    </div>
+
+    <!-- Login Container -->
+    <div class="login-container-page">
+        <div class="login-card-wrapper">
+            <!-- Header -->
+            <div class="login-header-section">
+                <h1 class="login-title-main">Đăng Nhập</h1>
+                <p class="login-subtitle-text">Hệ Thống Quản Lý Chung Cư Đức Trần</p>
+            </div>
+
+            <!-- Error Message -->
+            <div class="error-message-login hidden-global" id="errorMessage-login">
+                <span class="error-icon-login">⚠️</span>
+                <span id="errorText-login"></span>
+            </div>
+
+            <!-- Success Message -->
+            <div class="success-message-login hidden-global" id="successMessage-login">
+                <span class="success-icon-login">✓</span>
+                <span id="successText-login"></span>
+            </div>
+
+            <!-- Login Form -->
+            <form class="login-form-main" id="loginForm-main" onsubmit="handleLogin(event)">
+                <!-- Username -->
+                <div class="form-group-login">
+                    <label for="username-input-login" class="form-label-login">Tên Đăng Nhập</label>
+                    <div class="input-wrapper-login">
+                        <input 
+                            type="text" 
+                            id="username-input-login" 
+                            class="input-field-login" 
+                            placeholder="Nhập tên đăng nhập"
+                            required
+                            autocomplete="username"
+                        >
+                        <span class="input-icon-login"></span>
+                    </div>
+                    <div class="validation-message-login error-validation hidden-global" id="usernameError-login"></div>
+                </div>
+
+                <!-- Password -->
+                <div class="form-group-login">
+                    <label for="password-input-login" class="form-label-login">Mật Khẩu</label>
+                    <div class="input-wrapper-login">
+                        <input 
+                            type="password" 
+                            id="password-input-login" 
+                            class="input-field-login" 
+                            placeholder="Nhập mật khẩu"
+                            required
+                            autocomplete="current-password"
+                        >
+                        <button 
+                            type="button" 
+                            class="password-toggle-btn" 
+                            onclick="togglePasswordVisibility()"
+                            aria-label="Toggle password visibility"
+                        >
+                            <span id="passwordToggleIcon-login"><i class="fa-solid fa-eye"></i></span>
+                        </button>
+                    </div>
+                    <div class="validation-message-login error-validation hidden-global" id="passwordError-login"></div>
+                </div>
+
+                <!-- Remember & Forgot -->
+                <div class="remember-forgot-row">
+                    <div class="checkbox-wrapper-login">
+                        <input 
+                            type="checkbox" 
+                            id="rememberMe-checkbox-login" 
+                            class="checkbox-input-login"
+                        >
+                        <label for="rememberMe-checkbox-login" class="checkbox-label-login">
+                            Ghi nhớ đăng nhập
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="login-submit-btn" id="loginSubmitBtn-main">
+                    <span id="loginBtnText-main">Đăng Nhập</span>
+                </button>
+            </form>
+
+            <!-- Divider -->
+            <div class="login-divider-section">
+                <div class="divider-line-login"></div>
+                <span class="divider-text-login">hoặc</span>
+                <div class="divider-line-login"></div>
+            </div>
+
+            <!-- Footer -->
+            <div class="login-footer-section">
+                <a href="index.html" class="home-link-login">
+                    <span><i class="fa-solid fa-arrow-left"></i></span>
+                    <span>Quay lại trang chủ</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="js/auth.js"></script>
+    <script>
+        console.log(document.getElementById('username-input-login').value);
+        document.getElementById('username-input-login').value = "";
+        document.getElementById('password-input-login').value = "";
+        // Toggle password visibility
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('password-input-login');
+            const toggleIcon = document.getElementById('passwordToggleIcon-login');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.innerHTML = '<i class="fa-solid fa-eye-slash"></i>';
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.innerHTML = '<i class="fa-solid fa-eye"></i>';
+            }
+        }
+        // Show error message
+        function showErrorMessage(message) {
+            const errorDiv = document.getElementById('errorMessage-login');
+            const errorText = document.getElementById('errorText-login');
+            const successDiv = document.getElementById('successMessage-login');
+            
+            successDiv.classList.add('hidden-global');
+            errorText.textContent = message;
+            errorDiv.classList.remove('hidden-global');
+            
+            setTimeout(() => {
+                errorDiv.classList.add('hidden-global');
+            }, 2000);
+        }
+
+        // Show success message
+        function showSuccessMessage(message) {
+            const successDiv = document.getElementById('successMessage-login');
+            const successText = document.getElementById('successText-login');
+            const errorDiv = document.getElementById('errorMessage-login');
+            
+            errorDiv.classList.add('hidden-global');
+            successText.textContent = message;
+            successDiv.classList.remove('hidden-global');
+            
+            setTimeout(() => {
+                successDiv.classList.add('hidden-global');
+            }, 2000);
+        }
+
+        // Show loading state
+        function showLoading(isLoading) {
+            const overlay = document.getElementById('loadingOverlay-login');
+            const submitBtn = document.getElementById('loginSubmitBtn-main');
+            const btnText = document.getElementById('loginBtnText-main');
+            
+            if (isLoading) {
+                overlay.classList.add('active-overlay');
+                submitBtn.classList.add('loading-state');
+                submitBtn.disabled = true;
+                btnText.innerHTML = '<span class="btn-spinner-login"></span>Đang xử lý...';
+            } else {
+                overlay.classList.remove('active-overlay');
+                submitBtn.classList.remove('loading-state');
+                submitBtn.disabled = false;
+                btnText.textContent = 'Đăng Nhập';
+            }
+        }
+
+        // Validate input
+        function validateInput(input, errorId, errorMessage) {
+            const errorElement = document.getElementById(errorId);
+            
+            if (!input.value.trim()) {
+                input.classList.add('invalid-input');
+                input.classList.remove('valid-input');
+                errorElement.textContent = errorMessage;
+                errorElement.classList.remove('hidden-global');
+                return false;
+            } else {
+                input.classList.remove('invalid-input');
+                input.classList.add('valid-input');
+                errorElement.classList.add('hidden-global');
+                return true;
+            }
+        }
+
+        const API_BASE_URL = 'https://localhost:7214/api';
+
+        const defaultFetchConfig = {
+            credentials: 'include',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            }
+        };
+
+        // Hàm login cải tiến
+        async function handleLogin(event) {
+            event.preventDefault();
+
+            const usernameInput = document.getElementById('username-input-login');
+            const passwordInput = document.getElementById('password-input-login');
+            const rememberMeCheckbox = document.getElementById('rememberMe-checkbox-login');
+            console.log('Attempting login with username:', usernameInput.value);
+            console.log('Password field value:', passwordInput.value);
+            // Validate
+            if (!validateInput(usernameInput, 'usernameError-login', 'Vui lòng nhập tên đăng nhập')) return;
+            if (!validateInput(passwordInput, 'passwordError-login', 'Vui lòng nhập mật khẩu')) return;
+
+            showLoading(true);
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/Users/users/login`, {
+                    ...defaultFetchConfig,
+                    method: 'POST',
+                    body: JSON.stringify({
+                        tk: usernameInput.value.trim(),
+                        mk: passwordInput.value
+                    })
+                });
+
+                // Log response details để debug
+                console.log('Response status:', response.status);
+
+                // Xử lý dựa trên status code
+                if (response.status === 200) {
+                    // Đọc response JSON (BE trả về object chứa token và user info)
+                    const responseData = await response.json();
+                    console.log('[LOGIN] ✅ Response data:', responseData);
+
+                    // ✅ Lưu JWT token vào sessionStorage
+                    if (responseData.token) {
+                        authService.setToken(responseData.token);
+                        console.log('[LOGIN] ✅ Token saved successfully');
+                    }
+
+                    // Lấy thông tin user từ response
+                    const userData = responseData.user || responseData;
+                    console.log('[LOGIN] User data:', userData);
+
+                    // ✅ QUAN TRỌNG: Lưu user info vào sessionStorage qua authService
+                    authService.setUser(userData);
+                    console.log('[LOGIN] ✅ User info saved via authService.setUser()');
+
+                    // Lưu thông tin nếu chọn "Ghi nhớ đăng nhập"
+                    if (rememberMeCheckbox.checked) {
+                        localStorage.setItem('rememberMe', 'true');
+                        localStorage.setItem('username', userData.username);
+                    } else {
+                        localStorage.removeItem('rememberMe');
+                        localStorage.removeItem('username');
+                    }
+
+                    // Note: authService.setUser() đã lưu các thông tin này rồi, nhưng giữ lại để backward compatible
+                    localStorage.setItem('userId', userData.userId);
+                    localStorage.setItem('userEmail', userData.email);
+                    localStorage.setItem('departID', userData.departID || '');
+                    
+                    sessionStorage.setItem('isLoggedIn', 'true');
+                    sessionStorage.setItem('username', userData.username);
+                    sessionStorage.setItem('userRole', userData.role);
+                    sessionStorage.setItem('userId', userData.userId);
+
+                    showSuccessMessage('Đăng nhập thành công! Đang chuyển hướng...');
+                    console.log('[LOGIN] 🚀 Redirecting to dashboard...');
+                    
+                    setTimeout(() => {
+                        if (userData.role === 'Admin') {
+                            window.location.href = './admin/dashboard.html';
+                        } else {
+                            window.location.href = './tenant/dashboard.html';    
+                        }
+                    }, 1200);
+                }
+                else if (response.status === 400) {
+                    // Bad Request - Sai mật khẩu hoặc thiếu thông tin
+                    const errorText = await response.text();
+                    if (errorText.includes('mật khẩu')) {
+                        showErrorMessage('Mật khẩu chưa chính xác');
+                    } else {
+                        showErrorMessage(errorText || 'Vui lòng kiểm tra lại thông tin');
+                    }
+                }
+                else if (response.status === 404) {
+                    // Not Found - Sai tài khoản
+                    showErrorMessage('Tài khoản chưa chính xác');
+                }
+                else if (response.status === 401) {
+                    // Unauthorized
+                    showErrorMessage('Phiên đăng nhập không hợp lệ');
+                }
+                else {
+                    // Các lỗi khác (500, etc.)
+                    showErrorMessage('Có lỗi xảy ra. Vui lòng thử lại sau.');
+                }
+
+            } catch (error) {
+                console.error('Login error:', error);
+                
+                // Xử lý lỗi kết nối
+                if (error.message.includes('Failed to fetch')) {
+                    showErrorMessage('Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.');
+                } else {
+                    showErrorMessage('Có lỗi xảy ra. Vui lòng thử lại sau.');
+                }
+            } finally {
+                showLoading(false);
+            }
+        }
+        // Handle forgot password
+        function handleForgotPassword(event) {
+            event.preventDefault();
+            alert('Chức năng quên mật khẩu đang được phát triển!');
+        }
+
+        async function checkAuthStatus() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/Users/users/status`, {
+                    ...defaultFetchConfig,
+                    method: 'GET'
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    return data.isAuthenticated;
+                }
+                return false;
+            } catch (error) {
+                console.error('Auth check failed:', error);
+                return false;
+            }
+        }
+
+        // Hàm logout
+        async function handleLogout() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/Users/users/logout`, {
+                    ...defaultFetchConfig,
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    sessionStorage.clear();
+                    window.location.href = 'login.html';
+                }
+            } catch (error) {
+                console.error('Logout error:', error);
+            }
+        }
+        // Clear validation on input
+        document.getElementById('username-input-login').addEventListener('input', function() {
+            this.classList.remove('invalid-input', 'valid-input');
+            document.getElementById('usernameError-login').classList.add('hidden-global');
+        });
+
+        document.getElementById('password-input-login').addEventListener('input', function() {
+            this.classList.remove('invalid-input', 'valid-input');
+            document.getElementById('passwordError-login').classList.add('hidden-global');
+        });
+
+        // Check for remember me on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            const rememberMe = localStorage.getItem('rememberMe');
+            const savedUsername = localStorage.getItem('userEmail');
+            
+            if (rememberMe && savedUsername) {
+                document.getElementById('username-input-login').value = savedUsername;
+                document.getElementById('rememberMe-checkbox-login').checked = true;
+            }
+
+        });
+    </script>
+</body>
+</html>

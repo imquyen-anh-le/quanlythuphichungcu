@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo Cáo Thống Kê - Admin | Hệ Thống Quản Lý Chung Cư Đức Trần</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../fontawesome-free-6.6.0-web/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+    <button class="admin-mobile-menu-btn" onclick="toggleAdminSidebar()">☰</button>
+    <div class="admin-sidebar-overlay" id="adminSidebarOverlay" onclick="toggleAdminSidebar()"></div>
+
+    <div class="admin-layout-container">
+        <aside class="admin-sidebar-nav" id="adminSidebar">
+            <div class="admin-sidebar-header">
+                <div class="admin-logo-section">
+                    <div class="admin-logo-icon"><i class="fa-brands fa-black-tie"></i></div>
+                    <div class="admin-logo-text">
+                        <h2>Hệ thống Quản Trị</h2>
+                        <p>Đức Trần Apartment</p>
+                    </div>
+                </div>
+            </div>
+            <nav class="admin-nav-menu">
+                <a href="dashboard.html" class="admin-nav-item"><span class="admin-nav-icon">📊</span><span class="admin-nav-text">Tổng Quan</span></a>
+                <a href="tenants.html" class="admin-nav-item"><span class="admin-nav-icon">👥</span><span class="admin-nav-text">Cư Dân</span></a>
+                <a href="apartments.html" class="admin-nav-item"><span class="admin-nav-icon">🏢</span><span class="admin-nav-text">Quản Lý Căn Hộ</span></a>
+                <a href="bills.html" class="admin-nav-item"><span class="admin-nav-icon">💰</span><span class="admin-nav-text">Hóa Đơn</span></a>
+                <a href="payments.html" class="admin-nav-item"><span class="admin-nav-icon">💳</span><span class="admin-nav-text">Thanh Toán</span></a>
+                <a href="debts.html" class="admin-nav-item"><span class="admin-nav-icon">📋</span><span class="admin-nav-text">Công Nợ</span></a>
+                <a href="pricing.html" class="admin-nav-item"><span class="admin-nav-icon">💵</span><span class="admin-nav-text">Giá Dịch Vụ</span></a>
+                <a href="reports.html" class="admin-nav-item active-nav-admin"><span class="admin-nav-icon">📈</span><span class="admin-nav-text">Báo Cáo</span></a>
+                <a href="complaints.html" class="admin-nav-item"><span class="admin-nav-icon">📢</span><span class="admin-nav-text">Khiếu Nại</span></a>
+            </nav>
+            <div class="admin-sidebar-footer">
+                <button class="admin-logout-btn" onclick="handleAdminLogout()"><span><i class="fa-solid fa-person-running"></i></span><span>Đăng Xuất</span></button>
+            </div>
+        </aside>
+
+        <main class="admin-main-content">
+            <header class="admin-content-header">
+                <div class="admin-header-left">
+                    <h1>Báo Cáo Thống Kê</h1>
+                    <div class="admin-breadcrumb"><span>Dashboard</span><span>›</span><span>Báo Cáo</span></div>
+                </div>
+                <div class="admin-header-actions">
+                    <button class="btn-global btn-primary-global" onclick="exportPDFReport()">
+                        <i class="fa-solid fa-file-pdf"></i> Xuất Báo Cáo PDF
+                    </button>
+                </div>
+            </header>
+
+            <div class="toast-container-global" id="toastContainerAdmin"></div>
+
+            <!-- Report Period Selection -->
+            <div class="card-global" style="margin-bottom: var(--spacing-xl);">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--spacing-md);">
+                    <div>
+                        <label style="display: block; margin-bottom: var(--spacing-xs); font-weight: 600;">Chọn tháng báo cáo</label>
+                        <input type="month" id="reportMonth" class="input-global" onchange="loadReportData()">
+                    </div>
+                    <div style="display: flex; align-items: flex-end;">
+                        <button class="btn-global btn-outline-global" onclick="loadReportData()">
+                            <i class="fa-solid fa-rotate"></i> Tải lại dữ liệu
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Overview -->
+            <div id="reportOverview">
+                <div class="admin-stats-grid" style="margin-bottom: var(--spacing-xl);">
+                    <div class="admin-stat-card success-card fade-in-global">
+                        <div class="admin-stat-header"><div class="admin-stat-icon">💰</div></div>
+                        <div class="admin-stat-value" id="monthRevenue">0 ₫</div>
+                        <div class="admin-stat-label">Tổng Doanh Thu Tháng</div>
+                    </div>
+                    <div class="admin-stat-card warning-card fade-in-global" style="animation-delay: 0.1s">
+                        <div class="admin-stat-header"><div class="admin-stat-icon">📋</div></div>
+                        <div class="admin-stat-value" id="monthDebt">0 ₫</div>
+                        <div class="admin-stat-label">Tổng Công Nợ Tháng</div>
+                    </div>
+                    <div class="admin-stat-card info-card fade-in-global" style="animation-delay: 0.2s">
+                        <div class="admin-stat-header"><div class="admin-stat-icon">👥</div></div>
+                        <div class="admin-stat-value" id="totalTenants">0</div>
+                        <div class="admin-stat-label">Số Cư Dân</div>
+                    </div>
+                    <div class="admin-stat-card fade-in-global" style="animation-delay: 0.3s">
+                        <div class="admin-stat-header"><div class="admin-stat-icon">📢</div></div>
+                        <div class="admin-stat-value" id="totalComplaints">0</div>
+                        <div class="admin-stat-label">Số Khiếu Nại</div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: var(--spacing-xl); margin-bottom: var(--spacing-xl);">
+                    <div class="card-global">
+                        <h3 style="margin-bottom: var(--spacing-lg);">Xu Hướng Doanh Thu & Công Nợ (6 Tháng)</h3>
+                        <canvas id="revenueDebtChart"></canvas>
+                    </div>
+                    <div class="card-global">
+                        <h3 style="margin-bottom: var(--spacing-lg);">Tỷ Lệ Thu Hồi Tháng</h3>
+                        <canvas id="paymentRateChart"></canvas>
+                    </div>
+                </div>
+
+
+                <!-- Detailed Report Table -->
+                <div class="admin-table-wrapper">
+                    <div class="admin-table-header">
+                        <h2 class="admin-table-title">Chi Tiết Báo Cáo Tháng</h2>
+                    </div>
+                    <div class="admin-table-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Chỉ Tiêu</th>
+                                    <th>Giá Trị</th>
+                                    <th>Ghi Chú</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportDetailsTable">
+                                <tr><td colspan="3" style="text-align: center; padding: var(--spacing-xl);">Đang tải dữ liệu...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // =============================================
+        // REPORTS PAGE - Real API Integration
+        // =============================================
+        const API_BASE = 'https://localhost:7214/api';
+        let revenueDebtChart, paymentRateChart;
+        let reportData = {};
+
+        // ── Sidebar / Auth helpers ──────────────────
+        function toggleAdminSidebar() {
+            document.getElementById('adminSidebar').classList.toggle('open-sidebar-admin');
+            document.getElementById('adminSidebarOverlay').classList.toggle('active-overlay-admin');
+        }
+
+        function handleAdminLogout() {
+            if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
+                authService.logout();
+            }
+        }
+
+        function checkAuth() {
+            const token = authService.getToken();
+            const userRole = authService.getUserRole();
+            if (!token || userRole !== 'ADMIN') {
+                window.location.href = '../login.html';
+                return false;
+            }
+            return true;
+        }
+
+        // ── Formatters ──────────────────────────────
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount || 0);
+        }
+
+        function formatPct(value) {
+            return Number(value).toFixed(1) + '%';
+        }
+
+        // ── Toast ───────────────────────────────────
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainerAdmin');
+            const toast = document.createElement('div');
+            toast.className = `toast-global toast-${type}-global`;
+            const icons = {
+                success: '<i class="fa-solid fa-circle-check"></i>',
+                error:   '<i class="fa-solid fa-triangle-exclamation"></i>',
+                warning: '<i class="fa-solid fa-exclamation-triangle"></i>',
+                info:    '<i class="fa-solid fa-info-circle"></i>'
+            };
+            toast.innerHTML = `<span class="toast-icon-global">${icons[type]}</span><span>${message}</span><span class="toast-close-global" onclick="this.parentElement.remove()"><i class="fa-solid fa-circle-xmark"></i></span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 4000);
+        }
+
+        // ── Authenticated fetch helper ──────────────
+        async function apiFetch(url) {
+            const token = (typeof authService !== 'undefined' && authService.getToken)
+                ? authService.getToken() : '';
+            const headers = { 'Content-Type': 'application/json' };
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+            const res = await fetch(url, { headers });
+            if (!res.ok) throw new Error(`HTTP ${res.status} – ${url}`);
+            return res.json();
+        }
+
+        // ── Build last N months array ───────────────
+        function getLastNMonths(n) {
+            const result = [];
+            const now = new Date();
+            for (let i = n - 1; i >= 0; i--) {
+                const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                result.push({
+                    label: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`,
+                    month: d.getMonth() + 1
+                });
+            }
+            return result;
+        }
+
+        // ── Main data loader ────────────────────────
+        async function loadReportData() {
+            setLoadingState(true);
+
+            try {
+                const selectedMonth = document.getElementById('reportMonth').value; // YYYY-MM
+                if (!selectedMonth) { showToast('Vui lòng chọn tháng báo cáo', 'warning'); return; }
+                const monthNum = parseInt(selectedMonth.split('-')[1]);
+
+                // 1. Fetch core stats in parallel
+                const [revenue, debt, tenants, complaints, unpaidCount, debtorCount, totalRemaining] =
+                    await Promise.all([
+                        apiFetch(`${API_BASE}/Bills/paid/month/${monthNum}`),    // decimal
+                        apiFetch(`${API_BASE}/Debts/month/${monthNum}`),         // decimal
+                        apiFetch(`${API_BASE}/Users/count`),                     // int
+                        apiFetch(`${API_BASE}/Complaints/count`),                // int
+                        apiFetch(`${API_BASE}/Bills/unpaid/count`),              // int
+                        apiFetch(`${API_BASE}/Debts/total-remaining`)            // decimal
+                    ]);
+
+                // 2. Fetch 6-month trend for line chart
+                const trendMonths = getLastNMonths(6);
+                const trendResults = await Promise.all(
+                    trendMonths.map(m => Promise.all([
+                        apiFetch(`${API_BASE}/Bills/paid/month/${m.month}`),
+                        apiFetch(`${API_BASE}/Debts/month/${m.month}`)
+                    ]))
+                );
+                console.log(trendResults);
+                const monthlyTrend = trendMonths.map((m, i) => ({
+                    label: m.label,
+                    revenue: trendResults[i][0] || 0,
+                    debt:    trendResults[i][1] || 0
+                }));
+
+                // 3. Derived metrics
+                const totalMonthAmount = (revenue || 0) + (debt || 0);
+                const collectionRate   = totalMonthAmount > 0
+                    ? ((revenue / totalMonthAmount) * 100) : 0;
+
+                reportData = {
+                    revenue:        revenue        || 0,
+                    debt:           debt           || 0,
+                    tenants:        tenants        || 0,
+                    complaints:     complaints     || 0,
+                    unpaidCount:    unpaidCount    || 0,
+                    debtorCount:    debtorCount    || 0,
+                    totalRemaining: totalRemaining || 0,
+                    collectionRate,
+                    monthNum,
+                    selectedMonth,
+                    monthlyTrend,
+                    details: [
+                        {
+                            indicator: 'Tổng doanh thu tháng',
+                            value: revenue,
+                            note: `Tháng ${monthNum} – tổng tiền hóa đơn đã thanh toán`,
+                            badge: 'success'
+                        },
+                        {
+                            indicator: 'Tổng công nợ tháng',
+                            value: debt,
+                            note: `Tháng ${monthNum} – nợ phát sinh chưa thu`,
+                            badge: 'warning'
+                        },
+                        {
+                            indicator: 'Tỷ lệ thu hồi tháng',
+                            value: formatPct(collectionRate),
+                            note: 'Doanh thu / (Doanh thu + Công nợ tháng)',
+                            badge: collectionRate >= 70 ? 'success' : 'danger'
+                        },
+                        {
+                            indicator: 'Số cư dân',
+                            value: String(tenants),
+                            note: 'Cư dân đang được quản lý trong hệ thống',
+                            badge: 'info'
+                        },
+                        {
+                            indicator: 'Số cư dân có công nợ',
+                            value: String(debtorCount),
+                            note: 'Cư dân đang còn nợ chưa thanh toán',
+                            badge: debtorCount > 0 ? 'warning' : 'success'
+                        },
+                        {
+                            indicator: 'Hóa đơn chưa thanh toán',
+                            value: String(unpaidCount),
+                            note: 'Tổng số hóa đơn chưa được thanh toán',
+                            badge: unpaidCount > 0 ? 'danger' : 'success'
+                        },
+                        {
+                            indicator: 'Số khiếu nại',
+                            value: String(complaints),
+                            note: 'Tổng số khiếu nại đã ghi nhận trong hệ thống',
+                            badge: complaints > 0 ? 'warning' : 'success'
+                        }
+                    ]
+                };
+
+                updateStatistics();
+                updateCharts();
+                updateDetailsTable();
+                showToast('Tải dữ liệu thành công!', 'success');
+
+            } catch (err) {
+                console.error('[Reports] Load error:', err);
+                showToast('Lỗi khi tải dữ liệu: ' + err.message, 'error');
+                showErrorState();
+            } finally {
+                setLoadingState(false);
+            }
+        }
+
+        // ── UI helpers ──────────────────────────────
+        function setLoadingState(loading) {
+            const btn = document.querySelector('[onclick="loadReportData()"]');
+            if (btn) btn.disabled = loading;
+        }
+
+        function showErrorState() {
+            const tbody = document.getElementById('reportDetailsTable');
+            if (tbody) tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:var(--danger-color);padding:var(--spacing-xl)"><i class="fa-solid fa-triangle-exclamation"></i> Không thể tải dữ liệu. Vui lòng thử lại.</td></tr>`;
+        }
+
+        // ── Update overview cards ───────────────────
+        function updateStatistics() {
+            document.getElementById('monthRevenue').textContent    = formatCurrency(reportData.revenue);
+            document.getElementById('monthDebt').textContent       = formatCurrency(reportData.debt);
+            document.getElementById('totalTenants').textContent    = reportData.tenants;
+            document.getElementById('totalComplaints').textContent = reportData.complaints;
+        }
+
+        // ── Update charts ───────────────────────────
+        function updateCharts() {
+            // Chart 1: 6-month Revenue vs Debt Line Chart
+            const ctx1 = document.getElementById('revenueDebtChart');
+            if (revenueDebtChart) revenueDebtChart.destroy();
+            revenueDebtChart = new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: reportData.monthlyTrend.map(d => d.label),
+                    datasets: [
+                        {
+                            label: 'Doanh Thu',
+                            data: reportData.monthlyTrend.map(d => d.revenue),
+                            borderColor: '#28a745',
+                            backgroundColor: 'rgba(40, 167, 69, 0.12)',
+                            borderWidth: 2,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'Công Nợ',
+                            data: reportData.monthlyTrend.map(d => d.debt),
+                            borderColor: '#ffc107',
+                            backgroundColor: 'rgba(255, 193, 7, 0.12)',
+                            borderWidth: 2,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            tension: 0.4,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => ` ${ctx.dataset.label}: ${new Intl.NumberFormat('vi-VN').format(ctx.parsed.y)} ₫`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: value => new Intl.NumberFormat('vi-VN', { notation: 'compact' }).format(value) + ' ₫'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Chart 2: Payment Rate Doughnut (Revenue vs Debt for selected month)
+            const ctx2 = document.getElementById('paymentRateChart');
+            if (paymentRateChart) paymentRateChart.destroy();
+
+            const totalMonth = reportData.revenue + reportData.debt;
+            const hasData    = totalMonth > 0;
+
+            paymentRateChart = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Đã Thu (Doanh Thu)', 'Chưa Thu (Công Nợ)'],
+                    datasets: [{
+                        data: hasData ? [reportData.revenue, reportData.debt] : [1, 0],
+                        backgroundColor: ['#28a745', '#dc3545'],
+                        borderColor: ['#fff', '#fff'],
+                        borderWidth: 3,
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    cutout: '65%',
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => {
+                                    if (!hasData) return ' Không có dữ liệu';
+                                    const pct = ((ctx.parsed / totalMonth) * 100).toFixed(1);
+                                    return ` ${ctx.label}: ${new Intl.NumberFormat('vi-VN').format(ctx.parsed)} ₫ (${pct}%)`;
+                                }
+                            }
+                        }
+                    }
+                },
+                plugins: [{
+                    id: 'centerText',
+                    afterDraw(chart) {
+                        const { ctx: c, chartArea: { width, height, left, top } } = chart;
+                        c.save();
+                        const cx = left + width / 2;
+                        const cy = top  + height / 2;
+                        c.font = 'bold 20px sans-serif';
+                        c.fillStyle = '#28a745';
+                        c.textAlign = 'center';
+                        c.textBaseline = 'middle';
+                        c.fillText(formatPct(reportData.collectionRate), cx, cy - 10);
+                        c.font = '12px sans-serif';
+                        c.fillStyle = '#666';
+                        c.fillText('Tỷ lệ thu', cx, cy + 12);
+                        c.restore();
+                    }
+                }]
+            });
+        }
+
+        // ── Update details table ────────────────────
+        function updateDetailsTable() {
+            const badgeColors = {
+                success: '#28a745',
+                warning: '#ffc107',
+                danger:  '#dc3545',
+                info:    '#17a2b8'
+            };
+            const tbody = document.getElementById('reportDetailsTable');
+            tbody.innerHTML = reportData.details.map((item, idx) => {
+                const color = badgeColors[item.badge] || 'var(--primary-color)';
+                return `
+                <tr>
+                    <td style="font-weight:600;">${item.indicator}</td>
+                    <td><span style="font-weight:700;color:${color};">${item.value}</span></td>
+                    <td style="color:#666;">${item.note}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        // ── Export PDF ──────────────────────────────
+        async function exportPDFReport() {
+            if (!reportData.selectedMonth) {
+                showToast('Vui lòng tải dữ liệu báo cáo trước khi xuất PDF', 'warning');
+                return;
+            }
+
+            // Formatter dùng riêng cho PDF – tránh ký tự đặc biệt (₫ → «)
+            const fmtPDF = (amount) =>
+                new Intl.NumberFormat('en-US').format(Math.round(amount || 0)) + ' VND';
+
+            try {
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const { selectedMonth, monthNum, revenue, debt, tenants, complaints,
+                        unpaidCount, debtorCount, totalRemaining, collectionRate } = reportData;
+
+                const pageW = pdf.internal.pageSize.getWidth();
+                const marginL = 15, marginR = 15;
+                const contentW = pageW - marginL - marginR;
+
+                // ── Title block ──────────────────────────────
+                pdf.setFontSize(16);
+                pdf.setFont('helvetica', 'bold');
+                pdf.text('BAO CAO THONG KE CHUNG CU DUC TRAN', pageW / 2, 18, { align: 'center' });
+
+                pdf.setFontSize(10);
+                pdf.setFont('helvetica', 'normal');
+                pdf.text(`Thang bao cao: ${selectedMonth}`, pageW / 2, 27, { align: 'center' });
+                pdf.text(`Ngay xuat: ${new Date().toLocaleDateString('en-GB')}`, pageW / 2, 33, { align: 'center' });
+
+                // Divider
+                pdf.setDrawColor(40, 167, 69);
+                pdf.setLineWidth(0.8);
+                pdf.line(marginL, 37, pageW - marginR, 37);
+
+                // ── Overview section ─────────────────────────
+                let y = 47;
+                pdf.setFontSize(12);
+                pdf.setFont('helvetica', 'bold');
+                pdf.text('THONG KE TONG QUAN', marginL, y);
+                y += 8;
+
+                const overviewRows = [
+                    ['Doanh thu thang ' + monthNum + ':',       fmtPDF(revenue)],
+                    ['Cong no thang ' + monthNum + ':',         fmtPDF(debt)],
+                    ['Ty le thu hoi thang:',                    formatPct(collectionRate)],
+                    ['Tong cong no con lai (he thong):',        fmtPDF(totalRemaining)],
+                    ['So cu dan:',                              String(tenants)],
+                    ['So cu dan co cong no:',                   String(debtorCount)],
+                    ['Hoa don chua thanh toan:',                String(unpaidCount)],
+                    ['So khieu nai:',                           String(complaints)]
+                ];
+
+                const colLabel = marginL + 5;
+                const colValue = marginL + 110;
+
+                pdf.setFontSize(10);
+                overviewRows.forEach(([label, value]) => {
+                    if (y > 270) { pdf.addPage(); y = 20; }
+                    pdf.setFont('helvetica', 'normal');
+                    pdf.text(label, colLabel, y);
+                    pdf.setFont('helvetica', 'bold');
+                    pdf.text(value, colValue, y);
+                    y += 7;
+                });
+
+                // ── Monthly trend section ────────────────────
+                y += 8;
+                if (y > 250) { pdf.addPage(); y = 20; }
+
+                pdf.setFontSize(12);
+                pdf.setFont('helvetica', 'bold');
+                pdf.text('XU HUONG 6 THANG GAN NHAT', marginL, y);
+                y += 8;
+
+                // Header row
+                const colThang  = marginL + 5;
+                const colDT     = marginL + 45;
+                const colCN     = marginL + 115;
+
+                pdf.setFontSize(9);
+                pdf.setFont('helvetica', 'bold');
+                pdf.text('Thang',      colThang, y);
+                pdf.text('Doanh Thu',  colDT,    y);
+                pdf.text('Cong No',    colCN,    y);
+                y += 4;
+
+                pdf.setDrawColor(180, 180, 180);
+                pdf.setLineWidth(0.3);
+                pdf.line(marginL, y, pageW - marginR, y);
+                y += 5;
+
+                pdf.setFont('helvetica', 'normal');
+                reportData.monthlyTrend.forEach(m => {
+                    if (y > 272) { pdf.addPage(); y = 20; }
+                    pdf.text(m.label,          colThang, y);
+                    pdf.text(fmtPDF(m.revenue), colDT,    y);
+                    pdf.text(fmtPDF(m.debt),    colCN,    y);
+                    y += 6;
+                });
+
+                // ── Footer ───────────────────────────────────
+                pdf.setFontSize(8);
+                pdf.setTextColor(150, 150, 150);
+                pdf.text(
+                    'Bao cao duoc tao tu He Thong Quan Ly Chung Cu Duc Tran',
+                    pageW / 2, 288, { align: 'center' }
+                );
+
+                pdf.save(`bao-cao-${selectedMonth}.pdf`);
+                showToast('Xuất PDF thành công!', 'success');
+
+            } catch (err) {
+                showToast('Lỗi khi tạo PDF: ' + err.message, 'error');
+                console.error('[Reports] PDF error:', err);
+            }
+        }
+
+        // ── Init ────────────────────────────────────
+        function initReports() {
+            const today = new Date();
+            const currentMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+            document.getElementById('reportMonth').value = currentMonth;
+            loadReportData();
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            if (typeof authService === 'undefined') {
+                const s = document.createElement('script');
+                s.src = '../js/auth.js';
+                s.onload = () => { if (checkAuth()) initReports(); };
+                document.head.appendChild(s);
+            } else {
+                if (checkAuth()) initReports();
+            }
+        });
+    </script>
+</body>
+</html>

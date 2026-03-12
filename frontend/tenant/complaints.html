@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khiếu Nại - Cư Dân | Hệ Thống Quản Lý Chung Cư Đức Trần</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/tenant.css">
+        <link rel="stylesheet" href="../fontawesome-free-6.6.0-web/css/all.min.css">
+</head>
+<body>
+    <button class="tenant-mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+    <div class="tenant-sidebar-overlay" id="sidebarOverlay-tenant" onclick="toggleSidebar()"></div>
+
+    <div class="tenant-layout-container">
+        <aside class="tenant-sidebar-nav" id="tenantSidebar-nav">
+            <div class="tenant-sidebar-header">
+                <div class="tenant-logo-section">
+                    <div class="tenant-logo-icon"><i class="fa-solid fa-building"></i></div>
+                    <div class="tenant-logo-text"><h2>Cư Dân</h2><p>Đức Trần Apartment</p></div>
+                </div>
+            </div>
+            <nav class="tenant-nav-menu">
+                <a href="dashboard.html" class="tenant-nav-item"><span class="tenant-nav-icon"><i class="fa-solid fa-chart-bar"></i></span><span class="tenant-nav-text">Tổng Quan</span></a>
+                <a href="bills.html" class="tenant-nav-item"><span class="tenant-nav-icon"><i class="fa-solid fa-file-invoice-dollar"></i></span><span class="tenant-nav-text">Hóa Đơn</span></a>
+                <a href="debts.html" class="tenant-nav-item"><span class="tenant-nav-icon"><i class="fa-solid fa-clipboard-list"></i></span><span class="tenant-nav-text">Công Nợ</span></a>
+                <a href="payments.html" class="tenant-nav-item"><span class="tenant-nav-icon"><i class="fa-solid fa-credit-card"></i></span><span class="tenant-nav-text">Thanh Toán</span></a>
+                <a href="complaints.html" class="tenant-nav-item active-nav-tenant"><span class="tenant-nav-icon"><i class="fa-solid fa-pen-to-square"></i></span><span class="tenant-nav-text">Khiếu Nại</span></a>
+                <a href="profile.html" class="tenant-nav-item"><span class="tenant-nav-icon"><i class="fa-solid fa-user"></i></span><span class="tenant-nav-text">Thông Tin</span></a>
+            </nav>
+            <div class="tenant-sidebar-footer">
+                <button class="tenant-logout-btn" onclick="handleLogout()">                    
+                    <span><i class="fa-solid fa-person-running"></i></span>
+                    <span>Đăng Xuất</span>
+                </button>
+            </div>
+        </aside>
+
+        <main class="tenant-main-content">
+            <header class="tenant-content-header">
+                <div class="tenant-header-left">
+                    <h1>Quản Lý Khiếu Nại</h1>
+                    <div class="tenant-breadcrumb"><span>Dashboard</span><span class="tenant-breadcrumb-separator">›</span><span>Khiếu Nại</span></div>
+                </div>
+                <div class="tenant-header-right">
+                    <button class="btn-global btn-primary-global" onclick="showNewComplaintForm()">
+                        <i class="fa-brands fa-facebook-messenger"></i> Tạo Khiếu Nại Mới
+                    </button>
+                </div>
+            </header>
+
+            <div class="toast-container-global" id="toastContainer-tenant"></div>
+
+            <!-- New Complaint Form -->
+            <div class="tenant-payment-form fade-in-global hidden-global" id="newComplaintForm-section" style="margin-bottom: var(--spacing-xl);">
+                <form id="complaintForm-tenant" onsubmit="handleComplaintSubmit(event)">
+                    <div class="tenant-form-section">
+                        <label style="display: block; margin-bottom: var(--spacing-sm); font-weight: 600;">Hóa đơn liên quan *</label>
+                        <select id="complaintBill-select" class="input-global" required>
+                            <option value="">-- Đang tải hóa đơn... --</option>
+                        </select>
+                    </div>
+                    <div class="tenant-form-section">
+                        <label style="display: block; margin-bottom: var(--spacing-sm); font-weight: 600;">Tiêu đề *</label>
+                        <input type="text" id="complaintTitle-input" class="input-global" required placeholder="Nhập tiêu đề khiếu nại">
+                    </div>
+                    <div class="tenant-form-section">
+                        <label style="display: block; margin-bottom: var(--spacing-sm); font-weight: 600;">Loại khiếu nại *</label>
+                        <select id="complaintType-select" class="input-global" required>
+                            <option value="">-- Chọn loại --</option>
+                            <option value="WRONG_BILLING">Tính sai phí</option>
+                            <option value="WRONG_BILLING_PERIOD">Sai kỳ tính phí</option>
+                            <option value="DUPLICATE_BILL">Hóa đơn bị trùng</option>
+                            <option value="UNUPDATED_PAYMENT_STATUS">Thanh toán nhưng không cập nhật trạng thái</option>
+                            <option value="OVERPAYMENT">Thanh toán thừa</option>
+                            <option value="OTHER">Vấn đề khác</option>
+                        </select>
+                    </div>
+                    <div class="tenant-form-section">
+                        <label style="display: block; margin-bottom: var(--spacing-sm); font-weight: 600;">Nội dung chi tiết *</label>
+                        <textarea id="complaintContent-textarea" class="input-global" rows="6" required placeholder="Mô tả chi tiết vấn đề của bạn"></textarea>
+                    </div>
+                    <div style="display: flex; gap: var(--spacing-md);">
+                        <button type="submit" class="btn-global btn-success-global" style="flex: 1;"><i class="fa-regular fa-paper-plane"></i> Gửi Khiếu Nại</button>
+                        <button type="button" class="btn-global btn-outline-global" onclick="cancelNewComplaint()"><i class="fa-solid fa-circle-xmark"></i> Hủy</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Complaints List -->
+            <div id="complaintsList-container">
+                <div class="tenant-empty-state">
+                    <div class="spinner-global"></div>
+                    <p style="margin-top: var(--spacing-lg);">Đang tải dữ liệu...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script>
+        const API_BASE = 'https://localhost:7214/api';
+
+        const TYPE_TEXT = {
+            WRONG_BILLING: 'Tính sai phí',
+            WRONG_BILLING_PERIOD: 'Sai kỳ tính phí',
+            DUPLICATE_BILL: 'Hóa đơn bị trùng',
+            UNUPDATED_PAYMENT_STATUS: 'Thanh toán chưa cập nhật trạng thái',
+            OVERPAYMENT: 'Thanh toán thừa',
+            OTHER: 'Vấn đề khác'
+        };
+
+        function toggleSidebar() {
+            document.getElementById('tenantSidebar-nav').classList.toggle('open-sidebar-tenant');
+            document.getElementById('sidebarOverlay-tenant').classList.toggle('active-overlay-tenant');
+        }
+
+        function handleLogout() {
+            if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
+                authService.logout();
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer-tenant');
+            const toast = document.createElement('div');
+            toast.className = `toast-global toast-${type}-global`;
+            const icons = { success: '✓', error: '⚠️', warning: '⚡', info: 'ℹ️' };
+            toast.innerHTML = `<span class="toast-icon-global">${icons[type]}</span><span>${message}</span><span class="toast-close-global" onclick="this.parentElement.remove()">×</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function showNewComplaintForm() {
+            document.getElementById('newComplaintForm-section').classList.remove('hidden-global');
+        }
+
+        function cancelNewComplaint() {
+            document.getElementById('newComplaintForm-section').classList.add('hidden-global');
+            document.getElementById('complaintForm-tenant').reset();
+        }
+
+        async function loadBills() {
+            const userId = localStorage.getItem('departID');
+            if (!userId) return;
+            try {
+                const res = await fetch(`${API_BASE}/Bills/user/${userId}`, authService.getFetchConfig({ method: 'GET' }));
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                const select = document.getElementById('complaintBill-select');
+                select.innerHTML = '<option value="">-- Chọn hóa đơn liên quan --</option>';
+                data.forEach(bill => {
+                    const opt = document.createElement('option');
+                    opt.value = bill.billId;
+                    opt.textContent = `Hóa đơn mã ${bill.billId} - ${bill.thang}/${bill.nam}`;
+                    select.appendChild(opt);
+                });
+            } catch (err) {
+                console.error('Error loading bills for complaint form:', err);
+                const select = document.getElementById('complaintBill-select');
+                select.innerHTML = '<option value="">-- Không thể tải hóa đơn --</option>';
+            }
+        }
+
+        async function handleComplaintSubmit(event) {
+            event.preventDefault();
+
+            const userId = localStorage.getItem('userId');
+            if (!userId) {
+                showToast('Không tìm thấy thông tin người dùng!', 'error');
+                return;
+            }
+
+            const billId = parseInt(document.getElementById('complaintBill-select').value);
+            if (!billId) {
+                showToast('Vui lòng chọn hóa đơn liên quan!', 'warning');
+                return;
+            }
+
+            const payload = {
+                billId: billId,
+                userId: parseInt(userId),
+                title: document.getElementById('complaintTitle-input').value.trim(),
+                content: document.getElementById('complaintContent-textarea').value.trim(),
+                typeCP: document.getElementById('complaintType-select').value,
+                createdAt: new Date().toISOString()
+            };
+
+            try {
+                const res = await fetch(`${API_BASE}/Complaints`, authService.getFetchConfig({
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                }));
+                if (!res.ok) {
+                    const errText = await res.text().catch(() => 'Lỗi không xác định');
+                    throw new Error(errText);
+                }
+                showToast('Khiếu nại đã được gửi thành công!', 'success');
+                cancelNewComplaint();
+                loadComplaints();
+            } catch (err) {
+                console.error('Error submitting complaint:', err);
+                showToast('Gửi khiếu nại thất bại. Vui lòng thử lại!', 'error');
+            }
+        }
+
+        async function loadComplaints() {
+            const container = document.getElementById('complaintsList-container');
+            container.innerHTML = `
+                <div class="tenant-empty-state">
+                    <div class="spinner-global"></div>
+                    <p style="margin-top: var(--spacing-lg);">Đang tải dữ liệu...</p>
+                </div>
+            `;
+
+            const userId = localStorage.getItem('userId');
+            console.log('Loading complaints for userId:', userId);
+            if (!userId) {
+                showToast('Không tìm thấy thông tin người dùng!', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/Complaints/list_complaints_user/${userId}`, 
+                    {
+                    method: 'GET',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${authService.getToken()}`
+                        }
+                    }
+                );
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const complaints = await res.json();
+                console.log('Complaints loaded:', complaints);
+
+                if (complaints.length === 0) {
+                    container.innerHTML = `
+                        <div class="tenant-empty-state">
+                            <div class="tenant-empty-icon">📝</div>
+                            <h3 class="tenant-empty-title">Chưa có khiếu nại</h3>
+                            <p class="tenant-empty-description">Nhấn "Tạo Khiếu Nại Mới" để bắt đầu</p>
+                        </div>
+                    `;
+                    return;
+                }
+                console.log('Rendering complaints:', complaints);
+                container.innerHTML = complaints.map(c => {
+                    const statusClass = c.status === 'Resolved' ? 'badge-paid-global' :
+                                      c.status === 'Pending'  ? 'badge-warning-global' : 'badge-unpaid-global';
+                    const statusText  = c.status === 'Resolved' ? 'Đã giải quyết' :
+                                      c.status === 'Pending'  ? 'Đang chờ xử lý' : 'Đang xử lý';
+                    const typeText = TYPE_TEXT[c.typeCP] || c.typeCP;
+
+                    return `
+                        <div class="card-global fade-in-global" style="margin-bottom: var(--spacing-lg); border-left: 16px solid #1976d2;">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: var(--spacing-md);">
+                                <div>
+                                    <h3 style="margin: 0 0 var(--spacing-xs) 0;">✨ Tiêu đề : ${c.title}</h3>
+                                    <p style="font-size: var(--font-size-sm); color: var(--color-text-secondary); margin: 0;">
+                                        Loại: ${typeText} <br>
+                                        Mã hóa đơn khiếu nại: ${c.billId} <br>
+                                        Ngày: ${new Date(c.createdAt).toLocaleDateString('vi-VN')} <br>
+                                        Mã Khiếu Nại: #${c.complaintId}
+                                    </p>
+                                </div>
+                                <span class="badge-global ${statusClass}">${statusText}</span>
+                            </div>
+                            <p style="color: var(--color-text-secondary);">Mô tả : ${c.content}</p>
+                        </div>
+                    `;
+                }).join('');
+                
+            } catch (err) {
+                console.error('Error loading complaints:', err);
+                showToast('Không thể tải danh sách khiếu nại. Vui lòng thử lại!', 'error');
+                container.innerHTML = `
+                    <div class="tenant-empty-state">
+                        <div class="tenant-empty-icon">⚠️</div>
+                        <h3 class="tenant-empty-title">Lỗi tải dữ liệu</h3>
+                        <p class="tenant-empty-description">Vui lòng thử lại sau</p>
+                    </div>
+                `;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!authService.getToken()) {
+                window.location.href = '../login.html';
+                return;
+            }
+            loadBills();
+            loadComplaints();
+        });
+    </script>
+</body>
+</html>

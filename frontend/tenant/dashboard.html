@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Cư Dân | Hệ Thống Quản Lý Chung Cư Đức Trần</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/tenant.css">
+    <link rel="stylesheet" href="../fontawesome-free-6.6.0-web/css/all.min.css">
+</head>
+<body>
+    <!-- Mobile Menu Button -->
+    <button class="tenant-mobile-menu-btn" id="mobileMenuBtn-tenant" onclick="toggleSidebar()">
+        ☰
+    </button>
+
+    <!-- Sidebar Overlay -->
+    <div class="tenant-sidebar-overlay" id="sidebarOverlay-tenant" onclick="toggleSidebar()"></div>
+
+    <!-- Layout Container -->
+    <div class="tenant-layout-container">
+        <!-- Sidebar -->
+        <aside class="tenant-sidebar-nav" id="tenantSidebar-nav">
+            <div class="tenant-sidebar-header">
+                <div class="tenant-logo-section">
+                    <div class="tenant-logo-icon"><i class="fa-solid fa-building"></i></div>
+                    <div class="tenant-logo-text">
+                        <h2>Cư Dân</h2>
+                        <p>Đức Trần Apartment</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="tenant-nav-menu">
+                <a href="dashboard.html" class="tenant-nav-item active-nav-tenant">
+                    <span class="tenant-nav-icon"><i class="fa-solid fa-chart-bar"></i></span>
+                    <span class="tenant-nav-text">Tổng Quan</span>
+                </a>
+                <a href="bills.html" class="tenant-nav-item">
+                    <span class="tenant-nav-icon"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+                    <span class="tenant-nav-text">Hóa Đơn</span>
+                    <span class="tenant-nav-badge">3</span>
+                </a>
+                <a href="debts.html" class="tenant-nav-item">
+                    <span class="tenant-nav-icon"><i class="fa-solid fa-clipboard-list"></i></span>
+                    <span class="tenant-nav-text">Công Nợ</span>
+                </a>
+                <a href="payments.html" class="tenant-nav-item">
+                    <span class="tenant-nav-icon"><i class="fa-solid fa-credit-card"></i></span>
+                    <span class="tenant-nav-text">Thanh Toán</span>
+                </a>
+                <a href="complaints.html" class="tenant-nav-item">
+                    <span class="tenant-nav-icon"><i class="fa-solid fa-note-sticky"></i></span>
+                    <span class="tenant-nav-text">Khiếu Nại</span>
+                </a>
+                <a href="profile.html" class="tenant-nav-item">
+                    <span class="tenant-nav-icon"><i class="fa-solid fa-user"></i></span>
+                    <span class="tenant-nav-text">Thông Tin Cá Nhân</span>
+                </a>
+            </nav>
+
+            <div class="tenant-sidebar-footer">
+                <button class="tenant-logout-btn" onclick="handleLogout()">
+                    <span><i class="fa-solid fa-person-running"></i></span>
+                    <span>Đăng Xuất</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="tenant-main-content">
+            <!-- Header -->
+            <header class="tenant-content-header">
+                <div class="tenant-header-left">
+                    <h1>Tổng Quan</h1>
+                    <div class="tenant-breadcrumb">
+                        <span>Dashboard</span>
+                    </div>
+                </div>
+                <div class="tenant-header-right">
+                    <div class="tenant-user-info">
+                        <div class="tenant-user-avatar"><i class="fa-solid fa-circle-user"></i></div>
+                        <div class="tenant-user-details">
+                            <h3 id="userName-display">Nguyễn Văn An</h3>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Toast Container -->
+            <div class="toast-container-global" id="toastContainer-tenant"></div>
+
+            <!-- Dashboard Stats -->
+            <div class="tenant-dashboard-grid">
+                <div class="tenant-stat-card fade-in-global">
+                    <div class="tenant-stat-header">
+                        <div class="tenant-stat-title">Tổng Công Nợ</div>
+                        <div class="tenant-stat-icon error-bg"><i class="fa-solid fa-coins"></i></div>
+                    </div>
+                    <div class="tenant-stat-value" id="totalDebt-stat">0 ₫</div>
+                    <div class="tenant-stat-footer">
+                        <span>Cần thanh toán</span>
+                    </div>
+                </div>
+
+                <div class="tenant-stat-card fade-in-global" style="animation-delay: 0.1s">
+                    <div class="tenant-stat-header">
+                        <div class="tenant-stat-title">Hóa Đơn Chưa Thanh Toán</div>
+                        <div class="tenant-stat-icon warning-bg"><i class="fa-solid fa-file-invoice"></i></div>
+                    </div>
+                    <div class="tenant-stat-value" id="unpaidBills-stat">0</div>
+                    <div class="tenant-stat-footer">
+                        <span>Hóa đơn</span>
+                    </div>
+                </div>
+
+                <div class="tenant-stat-card fade-in-global" style="animation-delay: 0.2s">
+                    <div class="tenant-stat-header">
+                        <div class="tenant-stat-title">Nợ phải trả tháng này</div>
+                        <div class="tenant-stat-icon success-bg"><i class="fa-regular fa-circle-check"></i></div>
+                    </div>
+                    <div class="tenant-stat-value" id="paidThisMonth-stat">0 ₫</div>
+                    <div class="tenant-stat-footer">
+                        <span>Đã hoàn thành</span>
+                    </div>
+                </div>
+
+                <div class="tenant-stat-card fade-in-global" style="animation-delay: 0.3s">
+                    <div class="tenant-stat-header">
+                        <div class="tenant-stat-title">Chi Phí Trung Bình Hàng Tháng</div>
+                        <div class="tenant-stat-icon"><i class="fa-solid fa-chart-line"></i></div>
+                    </div>
+                    <div class="tenant-stat-value" id="avgMonthly-stat">0 ₫</div>
+                    <div class="tenant-stat-footer">
+                        <span>6 tháng gần nhất</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Bills -->
+            <section class="fade-in-global" style="animation-delay: 0.4s">
+                <h2 style="margin-bottom: var(--spacing-lg);">✨ Hóa Đơn Gần Đây</h2>
+                <div class="tenant-bills-list" id="recentBills-list">
+                    <!-- Bills will be loaded here -->
+                    <div class="tenant-empty-state">
+                        <div class="tenant-empty-icon">📋</div>
+                        <h3 class="tenant-empty-title">Chưa có hóa đơn</h3>
+                        <p class="tenant-empty-description">Hóa đơn của bạn sẽ xuất hiện ở đây</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="../js/utils.js"></script>
+    <script src="../js/auth.js"></script>
+    <script>
+        // Toggle sidebar for mobile
+        function toggleSidebar() {
+            const sidebar = document.getElementById('tenantSidebar-nav');
+            const overlay = document.getElementById('sidebarOverlay-tenant');
+            sidebar.classList.toggle('open-sidebar-tenant');
+            overlay.classList.toggle('active-overlay-tenant');
+        }
+
+        // Handle logout
+        function handleLogout() {
+            if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
+                authService.logout();
+            }
+        }
+
+        // Format currency
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('vi-VN', {
+                style: 'currency',
+                currency: 'VND'
+            }).format(amount);
+        }
+
+        // Load dashboard data from backend API. Uses cookie and token.
+        async function loadDashboardData() {
+            try {
+                const userId = localStorage.getItem('departID') || sessionStorage.getItem('departID');
+                console.log('Loading dashboard for userId (departID):', userId);
+                const apiUrl = `https://localhost:7214/api/Apartments/dashbroad?DepartID=${userId}`;
+                
+                // Sử dụng helper từ authService để tạo config có token
+                const fetchConfig = authService.getFetchConfig({ method: 'GET' });
+                const resp = await fetch(apiUrl, fetchConfig);
+                
+                console.log('Dashboard API request with token:', authService.getToken());
+                if (!resp.ok) {
+                    const text = await resp.text().catch(() => '');
+                    throw new Error(text || 'Server returned an error');
+                }
+
+                const dashboardData = await resp.json();
+                console.log('Dashboard data:', dashboardData);
+                const totalDebt = dashboardData.totalDebt ?? dashboardData.totalDebtAmount ?? 0;
+                const unpaidBills = dashboardData.unpaidBills ?? 0;
+                const paidThisMonth = dashboardData.must_paidThisMonth ?? dashboardData.mustPaidThisMonth ?? 0;
+                const avgMonthly = dashboardData.avgMonthly ?? dashboardData.avg_monthly ?? 0;
+                const recentBills = dashboardData.recent_bill ?? dashboardData.recent_bill ?? [];
+
+                document.getElementById('totalDebt-stat').textContent = formatCurrency(Number(totalDebt) || 0);
+                document.getElementById('unpaidBills-stat').textContent = Number(unpaidBills) || 0;
+                document.getElementById('paidThisMonth-stat').textContent = formatCurrency(Number(paidThisMonth) || 0);
+                document.getElementById('avgMonthly-stat').textContent = formatCurrency(Number(avgMonthly) || 0);
+
+                // Update user display name from stored user or token payload if available
+                const userObj = authService.getCurrentUser();
+                if (userObj && (userObj.username || userObj.name)) {
+                    document.getElementById('userName-display').textContent = userObj.username ?? userObj.name;
+                }
+
+                // Map recent bills
+                const billsToRender = Array.isArray(recentBills) ? recentBills.map(b => ({
+                    id: b.billId ?? b.id ?? b.code,
+                    month: (b.billMonth) ? new Date(b.billMonth).toLocaleDateString('vi-VN', { month: 'long', year: 'numeric' }) : (b.billMonth ?? b.period ?? ''),
+                    totalAmount: b.totalAmount ?? b.amount ?? 0,
+                    paidAmount: b.paidAmount ?? b.paid ?? 0,
+                    status: (b.status ?? 'Unpaid').toString().toUpperCase(),
+                    dueDate: b.createdAt ?? b.billMonth ?? b.dueDate ?? null,
+                    electricity: b.electricNumber ?? b.electric ?? 0,
+                    water: b.waterNumber ?? b.water ?? 0,
+                    rent: b.roomFee ?? b.rent ?? 0,
+                    internet: b.internetFee ?? b.internet ?? 0,
+                    parking: b.parkingFee ?? b.parking ?? 0
+                })) : [];
+
+                loadRecentBills(billsToRender);
+
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                showToast('Không thể tải dữ liệu. Vui lòng thử lại!', 'error');
+            }
+        }
+
+        // Load recent bills
+        function loadRecentBills(bills) {
+            const container = document.getElementById('recentBills-list');
+            
+            if (bills.length === 0) {
+                return;
+            }
+
+            container.innerHTML = bills.map(bill => {
+                const statusClass = bill.status === 'PAID' ? 'badge-paid-global' : 
+                                  bill.status === 'UNPAID' ? 'badge-unpaid-global' : 
+                                  'badge-partially-paid-global';
+                const statusText = bill.status === 'PAID' ? 'Đã thanh toán' : 
+                                 bill.status === 'UNPAID' ? 'Chưa thanh toán' : 
+                                 'Thanh toán 1 phần';
+
+                return `
+                    <div class="tenant-bill-card">
+                        <div class="tenant-bill-header">
+                            <div>
+                                <h3 class="tenant-bill-title">Hóa Đơn Tháng ${bill.month}</h3>
+                                <p class="tenant-bill-date">Mã: ${bill.id}</p>
+                            </div>
+                            <span class="badge-global ${statusClass}">${statusText}</span>
+                        </div>
+                        <div class="tenant-bill-body">
+                            <div class="tenant-bill-details">
+                                <div class="tenant-bill-row">
+                                    <span class="tenant-bill-label"> Tiền điện</span>
+                                    <span class="tenant-bill-value">${formatCurrency(bill.electricity)}</span>
+                                </div>
+                                <div class="tenant-bill-row">
+                                    <span class="tenant-bill-label"> Tiền nước</span>
+                                    <span class="tenant-bill-value">${formatCurrency(bill.water)}</span>
+                                </div>
+                                <div class="tenant-bill-row">
+                                    <span class="tenant-bill-label"> Tiền phòng</span>
+                                    <span class="tenant-bill-value">${formatCurrency(bill.rent)}</span>
+                                </div>
+                                <div class="tenant-bill-row">
+                                    <span class="tenant-bill-label"> Internet</span>
+                                    <span class="tenant-bill-value">${formatCurrency(bill.internet)}</span>
+                                </div>
+                                ${bill.parking > 0 ? `
+                                <div class="tenant-bill-row">
+                                    <span class="tenant-bill-label"> Gửi xe</span>
+                                    <span class="tenant-bill-value">${formatCurrency(bill.parking)}</span>
+                                </div>
+                                ` : ''}
+                                <div class="tenant-bill-total">
+                                    <div class="tenant-bill-row">
+                                        <span class="tenant-bill-label">Tổng cộng</span>
+                                        <span class="tenant-bill-value">${formatCurrency(bill.totalAmount)}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tenant-bill-footer">
+                            <span style="font-size: var(--font-size-sm); color: var(--color-text-secondary);">
+                                Hạn thanh toán: ${new Date(bill.dueDate).toLocaleDateString('vi-VN')}
+                            </span>
+                            <div class="tenant-bill-actions">
+                                <a href="bills.html?id=${bill.id}" class="btn-global btn-primary-global btn-global">
+                                    Xem chi tiết
+                                </a>
+                                ${bill.status !== 'PAID' ? `
+                                <a href="payments.html?billId=${bill.id}" class="btn-global btn-success-global">
+                                    Thanh toán
+                                </a>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer-tenant');
+            const toast = document.createElement('div');
+            toast.className = `toast-global toast-${type}-global`;
+            
+            const icons = {
+                success: '✓',
+                error: '⚠️',
+                warning: '⚡',
+                info: 'ℹ️'
+            };
+            
+            toast.innerHTML = `
+                <span class="toast-icon-global">${icons[type]}</span>
+                <span>${message}</span>
+                <span class="toast-close-global" onclick="this.parentElement.remove()">×</span>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Require auth on page load, then load dashboard
+        document.addEventListener('DOMContentLoaded', async function() {          
+            console.log('[DASHBOARD] Checking sessionStorage for token...');
+            const hasToken = !!sessionStorage.getItem('accessToken');
+            console.log('[DASHBOARD] Token in sessionStorage:', hasToken ? 'YES' : 'NO');
+            
+            console.log('[DASHBOARD] Checking sessionStorage for user...');
+            const storedUser = sessionStorage.getItem('auth_user');
+            console.log('[DASHBOARD] User in sessionStorage:', storedUser ? 'YES' : 'NO');
+            if (storedUser) console.log('[DASHBOARD] Stored user data:', JSON.parse(storedUser));
+            
+            console.log('[DASHBOARD] Calling requireAuth()...');
+            const user = await authService.requireAuth();
+            console.log('[DASHBOARD] requireAuth() returned:', user);
+            
+            if (!user) {
+                console.error('[DASHBOARD] ❌ No user returned, should be redirecting to login...');
+                return; // requireAuth already redirected
+            }
+
+            // Update user info display
+            const username = (user.username || user.name) ? (user.username ?? user.name) : (localStorage.getItem('username') || 'Cư Dân');
+            const userNameDisplay = document.getElementById('userName-display');
+            if (userNameDisplay) userNameDisplay.textContent = username;
+            console.log('[DASHBOARD] ✅ User name displayed:', username);
+
+            // Now load data that uses server-side session (cookie) and token
+            console.log('[DASHBOARD] Loading dashboard data...');
+            loadDashboardData();
+        });
+    </script>
+</body>
+</html>

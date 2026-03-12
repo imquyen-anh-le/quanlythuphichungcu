@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Admin | Hệ Thống Quản Lý Chung Cư Đức Trần</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../fontawesome-free-6.6.0-web/css/all.min.css">
+</head>
+<body>
+    <button class="admin-mobile-menu-btn" onclick="toggleAdminSidebar()">☰</button>
+    <div class="admin-sidebar-overlay" id="adminSidebarOverlay" onclick="toggleAdminSidebar()"></div>
+
+    <div class="admin-layout-container">
+        <aside class="admin-sidebar-nav" id="adminSidebar">
+            <div class="admin-sidebar-header">
+                <div class="admin-logo-section">
+                    <div class="admin-logo-icon"><i class="fa-brands fa-black-tie"></i></div>
+                    <div class="admin-logo-text">
+                        <h2>Hệ thống Quản Trị</h2>
+                        <p>Đức Trần Apartment</p>
+                    </div>
+                </div>
+            </div>
+            <nav class="admin-nav-menu">
+                <a href="dashboard.html" class="admin-nav-item active-nav-admin">
+                    <span class="admin-nav-icon">📊</span>
+                    <span class="admin-nav-text">Tổng Quan</span>
+                </a>
+                <a href="tenants.html" class="admin-nav-item">
+                    <span class="admin-nav-icon">👥</span>
+                    <span class="admin-nav-text">Cư Dân</span>
+                </a>
+                <a href="apartments.html" class="admin-nav-item">
+                    <span class="admin-nav-icon">🏢</span>
+                    <span class="admin-nav-text">Quản Lý Căn Hộ</span>
+                </a>
+                <a href="bills.html" class="admin-nav-item">
+                    <span class="admin-nav-icon">💰</span>
+                    <span class="admin-nav-text">Hóa Đơn</span>
+                    <span class="admin-nav-badge">12</span>
+                </a>
+                <a href="payments.html" class="admin-nav-item">
+                    <span class="admin-nav-icon">💳</span>
+                    <span class="admin-nav-text">Thanh Toán</span>
+                </a>
+                <a href="debts.html" class="admin-nav-item"><span class="admin-nav-icon">📋</span><span class="admin-nav-text">Công Nợ</span></a>
+                <a href="pricing.html" class="admin-nav-item">
+                    <span class="admin-nav-icon">💵</span>
+                    <span class="admin-nav-text">Giá Dịch Vụ</span>
+                </a>
+                <a href="reports.html" class="admin-nav-item">
+                    <span class="admin-nav-icon">📈</span>
+                    <span class="admin-nav-text">Báo Cáo</span>
+                </a>
+                <a href="complaints.html" class="admin-nav-item">
+                    <span class="admin-nav-icon">📢</span>
+                    <span class="admin-nav-text">Khiếu Nại</span>
+                </a>
+            </nav>
+            <div class="admin-sidebar-footer">
+                <button class="admin-logout-btn" onclick="handleAdminLogout()">
+                    <span><i class="fa-solid fa-person-running"></i></span>
+                    <span>Đăng Xuất</span>
+                </button>
+            </div>
+        </aside>
+
+        <main class="admin-main-content">
+            <header class="admin-content-header">
+                <div class="admin-header-left">
+                    <h1>Tổng Quan Hệ Thống</h1>
+                    <div class="admin-breadcrumb">
+                        <span>Dashboard</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="toast-container-global" id="toastContainerAdmin"></div>
+
+            <!-- Statistics -->
+            <div class="admin-stats-grid">
+                <div class="admin-stat-card fade-in-global">
+                    <div class="admin-stat-header">
+                        <div class="admin-stat-icon">🪙</div>
+                    </div>
+                    <div class="admin-stat-value" id="totalApartments"></div>
+                    <div class="admin-stat-label">Tổng Doanh Thu</div>
+                </div>
+
+                <div class="admin-stat-card success-card fade-in-global" style="animation-delay: 0.1s">
+                    <div class="admin-stat-header">
+                        <div class="admin-stat-icon">👤</div>
+                    </div>
+                    <div class="admin-stat-value" id="totalTenants">280</div>
+                    <div class="admin-stat-label">Tổng Cư Dân</div>
+                </div>
+
+                <div class="admin-stat-card warning-card fade-in-global" style="animation-delay: 0.2s">
+                    <div class="admin-stat-header">
+                        <div class="admin-stat-icon">💰</div>
+                    </div>
+                    <div class="admin-stat-value" id="monthlyRevenue">0 ₫</div>
+                    <div class="admin-stat-label">Doanh Thu Tháng Này</div>
+                </div>
+
+                <div class="admin-stat-card info-card fade-in-global" style="animation-delay: 0.3s">
+                    <div class="admin-stat-header">
+                        <div class="admin-stat-icon">📄</div>
+                    </div>
+                    <div class="admin-stat-value" id="unpaidBillsCount">45</div>
+                    <div class="admin-stat-label">Hóa Đơn Chưa Thu</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script>
+        function toggleAdminSidebar() {
+            document.getElementById('adminSidebar').classList.toggle('open-sidebar-admin');
+            document.getElementById('adminSidebarOverlay').classList.toggle('active-overlay-admin');
+        }
+        function handleAdminLogout() {
+            if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
+                authService.logout();
+            }
+        }
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+        }
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainerAdmin');
+            const toast = document.createElement('div');
+            toast.className = `toast-global toast-${type}-global`;
+            const icons = { success: '<i class="fa-solid fa-circle-check"></i>', error: '<i class="fa-solid fa-triangle-exclamation"></i>', warning: '<i class="fa-solid fa-exclamation-triangle"></i>', info: '<i class="fa-solid fa-info-circle"></i>' };
+            toast.innerHTML = `
+                <span class="toast-icon-global">${icons[type]}</span>
+                <span>${message}</span>
+                <span class="toast-close-global" onclick="this.parentElement.remove()"><i class="fa-solid fa-circle-xmark"></i></span>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        async function loadDashboard() {
+
+            let res = await fetch('https://localhost:7214/api/Users/admin/dashbroad');
+            let dat = await res.json();
+            console.log(dat);
+            
+            document.getElementById('totalApartments').textContent = formatCurrency(dat.totalrevenue || 0);
+            document.getElementById('totalTenants').textContent = dat.totalTenant || '0';
+            document.getElementById('monthlyRevenue').textContent = formatCurrency(dat.totalrevenuemonth || 0);
+            document.getElementById('unpaidBillsCount').textContent = dat.countbillnotpay || '0';
+
+        }
+
+        function generateMonthlyBills() {
+            if (confirm('Bạn có chắc chắn muốn tạo hóa đơn cho tất cả cư dân trong tháng này?')) {
+                showToast('Đang tạo hóa đơn...', 'info');
+                setTimeout(() => {
+                    showToast('Đã tạo thành công 150 hóa đơn!', 'success');
+                }, 2000);
+            }
+        }
+
+        function refreshActivities() {
+            showToast('Đang làm mới...', 'info');
+            setTimeout(() => {
+                loadRecentActivities();
+                showToast('Đã cập nhật!', 'success');
+            }, 500);
+        }
+
+        async function ensureAdmin() {
+            const user = await authService.requireAuth();
+            if (!user) return false; // requireAuth already redirected
+            const role = (user.role || '').toString().toUpperCase();
+            if (role !== 'ADMIN') {
+                window.location.href = '../login.html';
+                return false;
+            }
+            return true;
+        }
+
+        document.addEventListener('DOMContentLoaded', async function() {
+            const ok = await ensureAdmin();
+            if (ok) loadDashboard();
+        });
+    </script>
+</body>
+</html>

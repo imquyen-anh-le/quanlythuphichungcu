@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Căn Hộ - Admin | Hệ Thống Quản Lý Chung Cư Đức Trần</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../fontawesome-free-6.6.0-web/css/all.min.css">
+</head>
+<body>
+    <button class="admin-mobile-menu-btn" onclick="toggleAdminSidebar()">☰</button>
+    <div class="admin-sidebar-overlay" id="adminSidebarOverlay" onclick="toggleAdminSidebar()"></div>
+
+    <div class="admin-layout-container">
+        <aside class="admin-sidebar-nav" id="adminSidebar">
+            <div class="admin-sidebar-header">
+                <div class="admin-logo-section">
+                    <div class="admin-logo-icon"><i class="fa-brands fa-black-tie"></i></div>
+                    <div class="admin-logo-text">
+                        <h2>Hệ thống Quản Trị</h2>
+                        <p>Đức Trần Apartment</p>
+                    </div>
+                </div>
+            </div>
+            <nav class="admin-nav-menu">
+                <a href="dashboard.html" class="admin-nav-item">
+                    <span class="admin-nav-icon">📊</span>
+                    <span class="admin-nav-text">Tổng Quan</span>
+                </a>
+                <a href="tenants.html" class="admin-nav-item">
+                    <span class="admin-nav-icon">👥</span>
+                    <span class="admin-nav-text">Cư Dân</span>
+                </a>
+                <a href="apartments.html" class="admin-nav-item active-nav-admin">
+                    <span class="admin-nav-icon">🏢</span>
+                    <span class="admin-nav-text">Quản Lý Căn Hộ</span>
+                </a>
+                <a href="bills.html" class="admin-nav-item">
+                    <span class="admin-nav-icon">💰</span>
+                    <span class="admin-nav-text">Hóa Đơn</span>
+                </a>
+                <a href="payments.html" class="admin-nav-item">
+                    <span class="admin-nav-icon">💳</span>
+                    <span class="admin-nav-text">Thanh Toán</span>
+                </a>
+                <a href="debts.html" class="admin-nav-item">
+                    <span class="admin-nav-icon">📋</span>
+                    <span class="admin-nav-text">Công Nợ</span>
+                </a>
+                <a href="pricing.html" class="admin-nav-item">
+                    <span class="admin-nav-icon">💵</span>
+                    <span class="admin-nav-text">Giá Dịch Vụ</span>
+                </a>
+                <a href="reports.html" class="admin-nav-item">
+                    <span class="admin-nav-icon">📈</span>
+                    <span class="admin-nav-text">Báo Cáo</span>
+                </a>
+                <a href="complaints.html" class="admin-nav-item">
+                    <span class="admin-nav-icon">📢</span>
+                    <span class="admin-nav-text">Khiếu Nại</span>
+                </a>
+            </nav>
+            <div class="admin-sidebar-footer">
+                <button class="admin-logout-btn" onclick="handleAdminLogout()">
+                    <span><i class="fa-solid fa-person-running"></i></span>
+                    <span>Đăng Xuất</span>
+                </button>
+            </div>
+        </aside>
+
+        <main class="admin-main-content">
+            <header class="admin-content-header">
+                <div class="admin-header-left">
+                    <h1>Quản Lý Căn Hộ</h1>
+                    <div class="admin-breadcrumb">
+                        <span>Dashboard</span><span>›</span><span>Căn Hộ</span>
+                    </div>
+                </div>
+                <div class="admin-header-actions">
+                    <button class="btn-global btn-primary-global" onclick="openAddApartmentModal()">
+                        <i class="fa-solid fa-circle-plus"></i> Thêm Căn Hộ
+                    </button>
+                </div>
+            </header>
+
+            <div class="toast-container-global" id="toastContainerAdmin"></div>
+
+            <!-- Search and Filters -->
+            <div class="card-global" style="margin-bottom: var(--spacing-xl);">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--spacing-md);">
+                    <div>
+                        <label style="display: block; margin-bottom: var(--spacing-xs); font-weight: 600; color: var(--text-primary);">
+                            <i class="fa-solid fa-magnifying-glass"></i> Tìm kiếm
+                        </label>
+                        <input type="text" id="searchApartments" class="input-global" 
+                               placeholder="Tìm theo mã căn hộ, tầng..." onkeyup="filterApartments()">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: var(--spacing-xs); font-weight: 600; color: var(--text-primary);">
+                            <i class="fa-solid fa-filter"></i> Trạng thái
+                        </label>
+                        <select id="statusFilter" class="input-global" onchange="filterApartments()">
+                            <option value="">Tất cả trạng thái</option>
+                            <option value="Available">Trống</option>
+                            <option value="Occupied">Đã thuê</option>
+                            <option value="Maintenance">Bảo trì</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: var(--spacing-xs); font-weight: 600; color: var(--text-primary);">
+                            <i class="fa-solid fa-building"></i> Tầng
+                        </label>
+                        <select id="floorFilter" class="input-global" onchange="filterApartments()">
+                            <option value="">Tất cả tầng</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div style="color: #fff; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--spacing-md); margin-bottom: var(--spacing-xl);">
+                <div class="card-global" style="background: #287acf; padding: var(--spacing-md); text-align: center;">
+                    <div style="font-size: 2rem; color: var(--success-color);">
+                        <i class="fa-solid fa-door-open"></i>
+                    </div>
+                    <h3 style="margin: var(--spacing-sm) 0; color: var(--text-secondary);">Trống</h3>
+                    <p style="font-size: 1.5rem; font-weight: 700; color: var(--success-color);" id="availableCount">0</p>
+                </div>
+                <div class="card-global" style="background: #f0ad4e; padding: var(--spacing-md); text-align: center;">
+                    <div style="font-size: 2rem; color: var(--warning-color);">
+                        <i class="fa-solid fa-home"></i>
+                    </div>
+                    <h3 style="margin: var(--spacing-sm) 0; color: var(--text-secondary);">Đã Thuê</h3>
+                    <p style="font-size: 1.5rem; font-weight: 700; color: var(--warning-color);" id="occupiedCount">0</p>
+                </div>
+                <div class="card-global" style="background: #d9534f; padding: var(--spacing-md); text-align: center;">
+                    <div style="font-size: 2rem; color: var(--danger-color);">
+                        <i class="fa-solid fa-tools"></i>
+                    </div>
+                    <h3 style="margin: var(--spacing-sm) 0; color: var(--text-secondary);">Bảo Trì</h3>
+                    <p style="font-size: 1.5rem; font-weight: 700; color: var(--danger-color);" id="maintenanceCount">0</p>
+                </div>
+                <div class="card-global" style="background: #56b25a; padding: var(--spacing-md); text-align: center;">
+                    <div style="font-size: 2rem; color: var(--primary-color);">
+                        <i class="fa-solid fa-building"></i>
+                    </div>
+                    <h3 style="margin: var(--spacing-sm) 0; color: var(--text-secondary);">Tổng Căn Hộ</h3>
+                    <p style="font-size: 1.5rem; font-weight: 700; color: var(--primary-color);" id="totalCount">0</p>
+                </div>
+            </div>
+
+            <!-- Apartments Table -->
+            <div class="admin-table-wrapper">
+                <div class="admin-table-header">
+                    <h2 class="admin-table-title">
+                        <i class="fa-solid fa-list"></i> Danh Sách Căn Hộ
+                    </h2>
+                </div>
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 15%;">Tên Căn Hộ</th>
+                                <th style="width: 15%;">Tầng</th>
+                                <th style="width: 20%;">Trạng Thái</th>
+                                <th style="width: 30%;">Giá Phòng</th>
+                                <th style="width: 20%;">Diện Tích</th>
+                                <th style="width: 20%; text-align: center;">Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="apartmentsTableBody">
+                            <tr>
+                                <td colspan="6" style="text-align: center; padding: var(--spacing-xl);">
+                                    <div class="spinner-global" style="margin: 0 auto;"></div>
+                                    <p style="margin-top: var(--spacing-md); color: var(--text-secondary);">Đang tải dữ liệu...</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add/Edit Apartment Modal -->
+    <div class="admin-modal-overlay" id="apartmentModal">
+        <div class="admin-modal-content">
+            <div class="admin-modal-header">
+                <h3 class="admin-modal-title" id="modalTitle">
+                    Thêm Căn Hộ Mới
+                </h3>
+                <button class="admin-modal-close" onclick="closeApartmentModal()">
+                    <i class="fa-solid fa-circle-xmark"></i>
+                </button>
+            </div>
+            <div class="admin-modal-body">
+                <form id="apartmentForm" onsubmit="handleSaveApartment(event)">
+                    <input type="hidden" id="apartmentId" name="apartmentId">
+                    
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">
+                            <i class="fa-solid fa-door-open"></i> Tên / Mã Căn Hộ *
+                        </label>
+                        <input type="text" id="apartmentName" name="apartmentName" class="admin-form-input"
+                               required placeholder="Nhập mã căn hộ (VD: P2912)">
+                        <small style="color: var(--text-secondary); margin-top: var(--spacing-xs); display: block;">
+                            Nhập tên hoặc mã định danh căn hộ
+                        </small>
+                    </div>
+
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">
+                            <i class="fa-solid fa-layer-group"></i> Tầng *
+                        </label>
+                        <input type="number" id="floor" name="floor" class="admin-form-input" 
+                               required min="1" max="100" placeholder="Nhập số tầng (VD: 5)">
+                        <small style="color: var(--text-secondary); margin-top: var(--spacing-xs); display: block;">
+                            Nhập số tầng từ 1 đến 20
+                        </small>
+                    </div>
+                    
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">
+                            <i class="fa-solid fa-info-circle"></i> Trạng Thái *
+                        </label>
+                        <select id="status" name="status" class="admin-form-input" required>
+                            <option value="Available">🟢 Trống - Available</option>
+                            <option value="Occupied">🔴 Đã thuê - Occupied</option>
+                            <option value="Maintenance">🟡 Bảo trì - Maintenance</option>
+                        </select>
+                    </div>
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">
+                            <i class="fa-solid fa-layer-group"></i> Giá Phòng *
+                        </label>
+                        <input type="number" id="price" name="price" class="admin-form-input" 
+                               required min="0" max="100000000" placeholder="Nhập giá phòng (VD: 500000)">
+                        <small style="color: var(--text-secondary); margin-top: var(--spacing-xs); display: block;">
+                            Nhập giá phòng từ 0 VNĐ đến 100,000,000 VNĐ
+                        </small>
+                    </div>
+                        <div class="admin-form-group">
+                        <label class="admin-form-label">
+                            <i class="fa-solid fa-layer-group"></i> Diện Tích *
+                        </label>
+                        <input type="number" id="area" name="area" class="admin-form-input" 
+                               required min="20" max="1000" placeholder="Nhập diện tích (VD: 50)">
+                        <small style="color: var(--text-secondary); margin-top: var(--spacing-xs); display: block;">
+                            Nhập diện tích từ 20 đến 1000 m²
+                        </small>
+                    </div>
+                    <div class="admin-modal-footer">
+                        <button type="button" class="btn-global btn-outline-global" onclick="closeApartmentModal()">
+                            <i class="fa-solid fa-xmark"></i> Hủy
+                        </button>
+                        <button type="submit" class="btn-global btn-success-global">
+                            <i class="fa-solid fa-floppy-disk"></i> <span id="saveButtonText">Thêm mới Căn Hộ</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/auth.js"></script>
+    <script>
+        // ==================== GLOBAL VARIABLES ====================
+        let allApartments = [];
+        let filteredApartments = [];
+        let currentEditId = null;
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAdminAuth();
+            loadApartments();
+        });
+
+        // ==================== AUTHENTICATION ====================
+        function checkAdminAuth() {
+            const token = authService.getToken();
+            const userRole = authService.getUserRole();
+            if (!token || userRole !== 'ADMIN') {
+                window.location.href = '../login.html';
+                return;
+            }
+        }
+
+        // ==================== DATA LOADING ====================
+        async function loadApartments() {
+            document.getElementById('apartmentsTableBody').innerHTML =
+                '<tr><td colspan="6" style="text-align: center; padding: var(--spacing-xl);">' +
+                '<div class="spinner-global" style="margin: 0 auto;"></div>' +
+                '<p style="margin-top: 8px; color: var(--text-secondary);">Đang tải dữ liệu...</p></td></tr>';
+            try {
+                const config = authService.getFetchConfig({ method: 'GET' });
+                const response = await fetch('https://localhost:7214/api/Apartments', config);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+                console.log('Raw apartment data from API:', data);
+                // Map camelCase từ API sang object nội bộ
+                allApartments = data.map(apt => ({
+                    DepartID:      apt.departID,
+                    Floor:         apt.floor,
+                    Status:        apt.status,
+                    CreatedAt:     apt.createdAt,
+                    ApartmentName: apt.apartment_name,
+                    DienTich:      apt.dienTich,
+                    GiaPhong:      apt.roomPrice
+                }));
+
+                filteredApartments = [...allApartments];
+                populateFloorFilter();
+                updateStatistics();
+                displayApartments(filteredApartments);
+
+            } catch (error) {
+                console.error('Error loading apartments:', error);
+                showToast('Lỗi khi tải danh sách căn hộ!', 'error');
+                document.getElementById('apartmentsTableBody').innerHTML =
+                    '<tr><td colspan="6" style="text-align: center; padding: var(--spacing-xl); color: var(--danger-color);">' +
+                    '<i class="fa-solid fa-exclamation-triangle" style="font-size: 2rem;"></i><br>' +
+                    '<strong>Không thể tải dữ liệu!</strong></td></tr>';
+            }
+        }
+
+        // ==================== STATISTICS ====================
+        function updateStatistics() {
+            const available = allApartments.filter(a => a.Status === 'Available').length;
+            const occupied = allApartments.filter(a => a.Status === 'Occupied').length;
+            const maintenance = allApartments.filter(a => a.Status === 'Maintenance').length;
+            const total = allApartments.length;
+
+            document.getElementById('availableCount').textContent = available;
+            document.getElementById('occupiedCount').textContent = occupied;
+            document.getElementById('maintenanceCount').textContent = maintenance;
+            document.getElementById('totalCount').textContent = total;
+        }
+
+        // ==================== FLOOR FILTER ====================
+        function populateFloorFilter() {
+            const floorFilter = document.getElementById('floorFilter');
+            const floors = [...new Set(allApartments.map(a => a.Floor))].sort((a, b) => a - b);
+            
+            floorFilter.innerHTML = '<option value="">Tất cả tầng</option>';
+            floors.forEach(floor => {
+                const option = document.createElement('option');
+                option.value = floor;
+                option.textContent = `Tầng ${floor}`;
+                floorFilter.appendChild(option);
+            });
+        }
+
+        // ==================== DISPLAY APARTMENTS ====================
+        function displayApartments(apartments) {
+            const tbody = document.getElementById('apartmentsTableBody');
+            
+            if (apartments.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: var(--spacing-xl);">
+                            <i class="fa-solid fa-inbox" style="font-size: 3rem; color: var(--text-tertiary);"></i>
+                            <p style="margin-top: var(--spacing-md); color: var(--text-secondary);">
+                                Không tìm thấy căn hộ nào
+                            </p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = apartments.map(apt => `
+                <tr>
+                    <td>
+                        <strong style="color: var(--primary-color);">${apt.ApartmentName ?? '-'}</strong>
+                        <br><small style="color: var(--text-secondary);">Mã : #${apt.DepartID}</small>
+                    </td>
+                    <td>
+                        <i class="fa-solid fa-building" style="color: var(--primary-color);"></i> 
+                        <strong>Tầng ${apt.Floor}</strong>
+                    </td>
+                    <td>
+                        <span class="badge-global ${getStatusBadgeClass(apt.Status)}">
+                            ${getStatusIcon(apt.Status)} ${getStatusText(apt.Status)}
+                        </span>
+                    </td>
+                    <td>
+                        ${(apt.GiaPhong ?? 0).toLocaleString('vi-VN')} VNĐ
+                    </td>
+                    <td>
+                        <i class="fa-solid fa-ruler-combined" style="color: var(--text-secondary);"></i> 
+                        ${apt.DienTich} m²  
+                    </td>
+                    <td>
+                        <div class="admin-table-actions-cell">
+                            <button class="admin-action-btn edit-btn" 
+                                    onclick="editApartment(${apt.DepartID})" 
+                                    title="Chỉnh sửa căn hộ">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            <button class="admin-action-btn delete-btn" 
+                                    onclick="confirmDeleteApartment(${apt.DepartID})" 
+                                    title="Xóa căn hộ">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // ==================== FILTERING ====================
+        function filterApartments() {
+            const searchTerm = document.getElementById('searchApartments').value.toLowerCase().trim();
+            const statusFilter = document.getElementById('statusFilter').value;
+            const floorFilter = document.getElementById('floorFilter').value;
+
+            filteredApartments = allApartments.filter(apt => {
+                // Search filter
+                const matchesSearch = !searchTerm ||
+                    apt.DepartID.toString().includes(searchTerm) ||
+                    apt.Floor.toString().includes(searchTerm) ||
+                    getStatusText(apt.Status).toLowerCase().includes(searchTerm);
+
+                // Status filter
+                const matchesStatus = !statusFilter || apt.Status === statusFilter;
+                
+                // Floor filter
+                const matchesFloor = !floorFilter || apt.Floor.toString() === floorFilter;
+
+                return matchesSearch && matchesStatus && matchesFloor;
+            });
+
+            displayApartments(filteredApartments);
+        }
+
+        // ==================== UTILITY FUNCTIONS ====================
+        function getStatusBadgeClass(status) {
+            switch (status) {
+                case 'Available': return 'badge-success-global';
+                case 'Occupied': return 'badge-warning-global';
+                case 'Maintenance': return 'badge-error-global';
+                default: return 'badge-info-global';
+            }
+        }
+
+        function getStatusIcon(status) {
+            switch (status) {
+                case 'Available': return '✅';
+                case 'Occupied': return '🏠';
+                case 'Maintenance': return '🔧';
+                default: return '❓';
+            }
+        }
+
+        function getStatusText(status) {
+            switch (status) {
+                case 'Available': return 'Trống';
+                case 'Occupied': return 'Đã thuê';
+                case 'Maintenance': return 'Bảo trì';
+                default: return status;
+            }
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const year = date.getFullYear();
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            return `${day}/${month}/${year} ${hours}:${minutes}`;
+        }
+
+        // ==================== MODAL MANAGEMENT ====================
+        function openAddApartmentModal() {
+            currentEditId = null;
+            document.getElementById('modalTitle').innerHTML = 'Thêm Căn Hộ Mới';
+            document.getElementById('saveButtonText').textContent = 'Thêm mới Căn Hộ';
+            document.getElementById('apartmentForm').reset();
+            document.getElementById('apartmentId').value = '';
+            document.getElementById('apartmentModal').classList.add('active-modal');
+        }
+
+        function editApartment(id) {
+            const apartment = allApartments.find(a => a.DepartID === id);
+            if (!apartment) {
+                showToast('Không tìm thấy căn hộ!', 'error');
+                return;
+            }
+
+            currentEditId = id;
+            document.getElementById('modalTitle').innerHTML = `Chỉnh Sửa Căn Hộ #${id}`;
+            document.getElementById('saveButtonText').textContent = 'Cập Nhật';
+            document.getElementById('apartmentId').value = apartment.DepartID;
+            document.getElementById('apartmentName').value = apartment.ApartmentName ?? '';
+            document.getElementById('floor').value = apartment.Floor;
+            document.getElementById('status').value = apartment.Status;
+            document.getElementById('price').value = apartment.GiaPhong ?? 0;
+            document.getElementById('area').value = apartment.DienTich ?? 0;
+            document.getElementById('apartmentModal').classList.add('active-modal');
+        }
+
+        function closeApartmentModal() {
+            document.getElementById('apartmentModal').classList.remove('active-modal');
+            document.getElementById('apartmentForm').reset();
+            currentEditId = null;
+        }
+
+        // ==================== CRUD OPERATIONS ====================
+        async function handleSaveApartment(event) {
+            event.preventDefault();
+
+            const floor         = parseInt(document.getElementById('floor').value);
+            const status        = document.getElementById('status').value;
+            const apartmentName = document.getElementById('apartmentName').value.trim();
+            const price         = parseFloat(document.getElementById('price').value);
+            const area          = parseFloat(document.getElementById('area').value);
+
+            // Validation
+            if (floor < 1 || floor > 100) {
+                showToast('Số tầng phải từ 1 đến 100!', 'warning');
+                return;
+            }
+            if (!apartmentName) {
+                showToast('Vui lòng nhập tên / mã căn hộ!', 'warning');
+                return;
+            }
+
+            const saveBtn = event.target.querySelector('[type="submit"]');
+            const originalText = document.getElementById('saveButtonText').textContent;
+            saveBtn.disabled = true;
+            document.getElementById('saveButtonText').textContent = 'Đang lưu...';
+
+            try {
+                if (currentEditId) {
+                    // ── UPDATE APARTMENT ──────────────────────────────────────
+
+                    const payload = {
+                        floor,
+                        status,
+                        apartment_name: apartmentName,
+                        dienTich:       area,
+                        roomPrice:      price
+                    };
+
+                    const config = authService.getFetchConfig({
+                        method:  'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body:    JSON.stringify(payload)
+                    });
+
+                    const response = await fetch(
+                        `https://localhost:7214/api/Apartments/${currentEditId}`, config
+                    );
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                    // Cập nhật tạm thời trên FE
+                    const index = allApartments.findIndex(a => a.DepartID === currentEditId);
+                    if (index !== -1) {
+                        allApartments[index].Floor         = floor;
+                        allApartments[index].Status        = status;
+                        allApartments[index].ApartmentName = apartmentName;
+                        allApartments[index].DienTich      = area;
+                        allApartments[index].GiaPhong      = price;
+                    }
+
+                    showToast(' Cập nhật căn hộ thành công!', 'success');
+
+                } else {
+
+                    const payload = {
+                        floor,
+                        createdAt:      new Date().toISOString(),
+                        apartment_name: apartmentName,
+                        dienTich:       area,
+                        roomPrice:      price
+                    };
+
+                    const config = authService.getFetchConfig({
+                        method:  'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body:    JSON.stringify(payload)
+                    });
+
+                    const response = await fetch(
+                        'https://localhost:7214/api/Apartments', config
+                    );
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                    // Thêm tạm thời trên FE – dùng dữ liệu trả về từ server nếu có
+                    let newApartment;
+                    const contentType = response.headers.get('content-type') || '';
+                    if (contentType.includes('application/json') && response.status !== 204) {
+                        const created = await response.json();
+                        // Defensive: server có thể trả departID, id, hoặc departId
+                        const returnedId = created.departID ?? created.id ?? created.departId
+                                        ?? (Math.max(...allApartments.map(a => a.DepartID), 0) + 1);
+                        newApartment = {
+                            DepartID:      returnedId,
+                            Floor:         created.floor         ?? floor,
+                            Status:        created.status        ?? status,
+                            CreatedAt:     created.createdAt     ?? new Date().toISOString(),
+                            ApartmentName: created.apartment_name ?? apartmentName,
+                            DienTich:      created.dienTich       ?? area,
+                            GiaPhong:      created.roomPrice      ?? price
+                        };
+                    } else {
+                        // Fallback khi server không trả body (201 No Content)
+                        const newId = Math.max(...allApartments.map(a => a.DepartID), 0) + 1;
+                        newApartment = {
+                            DepartID:      newId,
+                            Floor:         floor,
+                            Status:        status,
+                            CreatedAt:     new Date().toISOString(),
+                            ApartmentName: apartmentName,
+                            DienTich:      area,
+                            GiaPhong:      price
+                        };
+                    }
+
+                    allApartments.push(newApartment);
+                    showToast('✅ Thêm căn hộ mới thành công!', 'success');
+                }
+
+                closeApartmentModal();
+                filteredApartments = [...allApartments];
+                populateFloorFilter();
+                updateStatistics();
+                displayApartments(filteredApartments);
+
+            } catch (error) {
+                console.error('Error saving apartment:', error);
+                showToast(`❌ Lỗi khi lưu căn hộ: ${error.message}`, 'error');
+            } finally {
+                saveBtn.disabled = false;
+                document.getElementById('saveButtonText').textContent = originalText;
+            }
+        }
+
+        function confirmDeleteApartment(id) {
+            const apartment = allApartments.find(a => a.DepartID === id);
+            if (!apartment) {
+                showToast('Không tìm thấy căn hộ!', 'error');
+                return;
+            }
+
+            const confirmMsg = `Bạn có chắc chắn muốn xóa căn hộ ${apartment.ApartmentName ?? '-'} ` +
+                             `- Tầng ${apartment.Floor} ?\n\n` +
+                             `⚠️ Lưu ý: Thao tác này không thể hoàn tác!`;
+            
+            if (confirm(confirmMsg)) {
+                deleteApartment(id);
+            }
+        }
+
+        async function deleteApartment(id) {
+            try {
+
+                const config = authService.getFetchConfig({ method: 'DELETE' });
+                const response = await fetch(
+                    `https://localhost:7214/api/Apartments/${id}`, config
+                );
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                // Xóa tạm thời khỏi FE – không cần reload trang
+                const index = allApartments.findIndex(a => a.DepartID === id);
+                if (index !== -1) allApartments.splice(index, 1);
+
+                showToast(' Xóa căn hộ thành công!', 'success');
+
+                filteredApartments = [...allApartments];
+                populateFloorFilter();
+                updateStatistics();
+                displayApartments(filteredApartments);
+
+            } catch (error) {
+                console.error('Error deleting apartment:', error);
+                showToast(`❌ Lỗi khi xóa căn hộ: ${error.message}`, 'error');
+            }
+        }
+
+        // ==================== TOAST NOTIFICATIONS ====================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainerAdmin');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            toast.className = `toast-global toast-${type}-global`;
+            
+            const icons = {
+                success: '<i class="fa-solid fa-circle-check"></i>',
+                error: '<i class="fa-solid fa-triangle-exclamation"></i>',
+                warning: '<i class="fa-solid fa-exclamation-triangle"></i>',
+                info: '<i class="fa-solid fa-info-circle"></i>'
+            };
+            
+            toast.innerHTML = `
+                <span class="toast-icon-global">${icons[type]}</span>
+                <span>${message}</span>
+                <span class="toast-close-global" onclick="this.parentElement.remove()">
+                    <i class="fa-solid fa-circle-xmark"></i>
+                </span>
+            `;
+            
+            container.appendChild(toast);
+            
+            // Auto remove after 3 seconds
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.style.opacity = '0';
+                    setTimeout(() => toast.remove(), 300);
+                }
+            }, 3000);
+        }
+
+        // ==================== EXPORT FUNCTION ====================
+        function exportApartments() {
+            showToast('Đang xuất dữ liệu...', 'info');
+            
+            setTimeout(() => {
+                try {
+                    // Create CSV content
+                    let csvContent = '\uFEFFMã Căn Hộ,Tầng,Trạng Thái,Ngày Tạo\n';
+                    
+                    filteredApartments.forEach(apt => {
+                        csvContent += `${apt.DepartID},${apt.Floor},${getStatusText(apt.Status)},${formatDate(apt.CreatedAt)}\n`;
+                    });
+                    
+                    // Create download link
+                    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                    const link = document.createElement('a');
+                    const url = URL.createObjectURL(blob);
+                    
+                    link.setAttribute('href', url);
+                    link.setAttribute('download', `Danh_Sach_Can_Ho_${new Date().getTime()}.csv`);
+                    link.style.visibility = 'hidden';
+                    
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    
+                    showToast('✅ Xuất file thành công!', 'success');
+                } catch (error) {
+                    console.error('Export error:', error);
+                    showToast('❌ Lỗi khi xuất file!', 'error');
+                }
+            }, 800);
+        }
+
+        // ==================== SIDEBAR & LOGOUT ====================
+        function toggleAdminSidebar() {
+            const sidebar = document.getElementById('adminSidebar');
+            const overlay = document.getElementById('adminSidebarOverlay');
+            
+            sidebar.classList.toggle('open-sidebar-admin');
+            overlay.classList.toggle('active-overlay-admin');
+        }
+
+        function handleAdminLogout() {
+            if (confirm('Bạn có chắc chắn muốn đăng xuất?\n\nBạn sẽ cần đăng nhập lại để tiếp tục sử dụng hệ thống.')) {
+                showToast('Đang đăng xuất...', 'info');
+                
+                setTimeout(() => {
+                    localStorage.clear();
+                    window.location.href = '../login.html';
+                }, 500);
+            }
+        }
+
+        // ==================== KEYBOARD SHORTCUTS ====================
+        document.addEventListener('keydown', function(e) {
+            // ESC to close modal
+            if (e.key === 'Escape' && document.getElementById('apartmentModal').classList.contains('active-modal')) {
+                closeApartmentModal();
+            }
+            
+            // Ctrl/Cmd + K to focus search
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                document.getElementById('searchApartments').focus();
+            }
+            
+            // Ctrl/Cmd + N to add new apartment
+            if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
+                e.preventDefault();
+                openAddApartmentModal();
+            }
+        });
+
+        // Close modal when clicking outside
+        document.getElementById('apartmentModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeApartmentModal();
+            }
+        });
+    </script>
+</body>
+</html>

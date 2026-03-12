@@ -1,0 +1,50 @@
+Actor :  
+chủ đki tk, ng thuê chỉ đnawg nhập vào đc thôi 
+quản lý thông tin ng dùng ( stk , ngân hàng , cccd , ... ) 
+quản lý bill
+tra cứu công nợ 
+quản lý gửi xe 
+Xem thông tin căn hộ
+khiếu nại
+
+admin 
+quản lý công nợ
+quản lý bill 
+thống kê bill , công nợ . doanh thu theo time 
+xuất báo cáo 
+quản lý user 
+
+
+B1 : Tenant là người thuê hoặc mua căn hộ sẽ được Admin cấp tài khoản để vào tra cứu bill cũng như công nợ của mình 
+B2 : Tenant truy cập vào hệ thống và đầu tiên sẽ vào xem bill trong tháng của mình sau đó chọn thanh toán thì hệ thống sẽ hiện ra 1 Qr cho user chuyển khoản 
+B3 : Nếu có sai xót thì tenant có thể tạo khiếu nại 
+B4 : tenant có thể vào xem thông tin cá nhân của mình 
+
+B1 : Admin đầu tiên sẽ tạo TK của user và nhập các thông tin của user đã có trong hợp đồng 
+B2 : Admin sẽ nhập giá dvu (nhập giá điện , nc , dvu , ... ), giá phòng của từng phòng , giá tính thêm chi phí phát sinh ( 1 / nhiều / all phòng ) 
+B3 : Admin có thể quản lý bill , tạo bill của từng user đối với từng căn hộ 1 , chọn loại căn hộ "đã mua" / "thuê" 
+B4 : Admin có thể quản lý công nợ 
+B5 : Admin có thể thống kê DT và Công nợ theo time 
+B6 : Admin có thể quản lý tài khoản user 
+B6 : Admin có thể xuất báo cáo dựa vào thống kê
+
+admin nếu user chưa chuyển đủ thì có thể tạo công nợ 
+admin có thể sửa từ ng thuê -> ng đã mua khi tenant đã mua 
+
+Cách tính tiền phải trả mỗi căn hộ 
+________________________________________________
+tiền điện = số điện x (số tiền / 1 số điện)
+tiền nước = số khối x số tiền nước
+tiền phòng (x1 ( khi thuê ) / 0 ( đã mua ) )  
+tiền phí phát sinh nếu có ( admin có thể thêm 1 hoặc nhiều phí phát sinh kèm title , số tiền của nó ) 
+tiền mạng x1 ( admin nhập )
+tiền rác x1 ( admin nhập )
+tiền gửi xe ( 0 xe , 1-nhiều xe )
+________________________________________________
+Cộng tổng : tiền phải trả 
+
+-- thanh toán đc duyệt -> hóa đơn đó tự thay đổi trạng thái 
+
+
+mỗi khi tạo bill 1 công nợ = toatl số tiền trong bill sẽ được tạo ra khi tenant thanh toán thì sẽ sửa ở công nợ khi công nợ = 0 thì hóa đơn sẽ được tự động đổi thành status đã thanh toán 
+quan hệ 1-1 

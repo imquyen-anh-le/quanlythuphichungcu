@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Công Nợ - Admin | Hệ Thống Quản Lý Chung Cư Đức Trần</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../fontawesome-free-6.6.0-web/css/all.min.css">
+</head>
+<body>
+    <button class="admin-mobile-menu-btn" onclick="toggleAdminSidebar()">☰</button>
+    <div class="admin-sidebar-overlay" id="adminSidebarOverlay" onclick="toggleAdminSidebar()"></div>
+
+    <div class="admin-layout-container">
+        <aside class="admin-sidebar-nav" id="adminSidebar">
+            <div class="admin-sidebar-header">
+                <div class="admin-logo-section">
+                    <div class="admin-logo-icon"><i class="fa-brands fa-black-tie"></i></div>
+                    <div class="admin-logo-text">
+                        <h2>Hệ thống Quản Trị</h2>
+                        <p>Đức Trần Apartment</p>
+                    </div>
+                </div>
+            </div>
+            <nav class="admin-nav-menu">
+                <a href="dashboard.html" class="admin-nav-item"><span class="admin-nav-icon">📊</span><span class="admin-nav-text">Tổng Quan</span></a>
+                <a href="tenants.html" class="admin-nav-item"><span class="admin-nav-icon">👥</span><span class="admin-nav-text">Cư Dân</span></a>
+                <a href="apartments.html" class="admin-nav-item"><span class="admin-nav-icon">🏢</span><span class="admin-nav-text">Quản Lý Căn Hộ</span></a>
+                <a href="bills.html" class="admin-nav-item"><span class="admin-nav-icon">💰</span><span class="admin-nav-text">Hóa Đơn</span></a>
+                <a href="payments.html" class="admin-nav-item"><span class="admin-nav-icon">💳</span><span class="admin-nav-text">Thanh Toán</span></a>
+                <a href="debts.html" class="admin-nav-item active-nav-admin"><span class="admin-nav-icon">📋</span><span class="admin-nav-text">Công Nợ</span></a>
+                <a href="pricing.html" class="admin-nav-item"><span class="admin-nav-icon">💵</span><span class="admin-nav-text">Giá Dịch Vụ</span></a>
+                <a href="reports.html" class="admin-nav-item"><span class="admin-nav-icon">📈</span><span class="admin-nav-text">Báo Cáo</span></a>
+                <a href="complaints.html" class="admin-nav-item"><span class="admin-nav-icon">📢</span><span class="admin-nav-text">Khiếu Nại</span></a>
+            </nav>
+            <div class="admin-sidebar-footer">
+                <button class="admin-logout-btn" onclick="handleAdminLogout()"><span><i class="fa-solid fa-person-running"></i></span><span>Đăng Xuất</span></button>
+            </div>
+        </aside>
+
+        <main class="admin-main-content">
+            <header class="admin-content-header">
+                <div class="admin-header-left">
+                    <h1>Quản Lý Công Nợ</h1>
+                    <div class="admin-breadcrumb"><span>Dashboard</span><span>›</span><span>Công Nợ</span></div>
+                </div>
+            </header>
+
+            <div class="toast-container-global" id="toastContainerAdmin"></div>
+
+            <!-- Statistics Cards -->
+            <div class="admin-stats-grid" style="margin-bottom: var(--spacing-xl);">
+                <div class="admin-stat-card warning-card fade-in-global">
+                    <div class="admin-stat-header"><div class="admin-stat-icon">📋</div></div>
+                    <div class="admin-stat-value" id="totalDebt">0 ₫</div>
+                    <div class="admin-stat-label">Tổng Công Nợ</div>
+                </div>
+                <div class="admin-stat-card fade-in-global" style="animation-delay: 0.1s">
+                    <div class="admin-stat-header"><div class="admin-stat-icon">👥</div></div>
+                    <div class="admin-stat-value" id="debtorsCount">0</div>
+                    <div class="admin-stat-label">Số Cư Dân Nợ</div>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="card-global" style="margin-bottom: var(--spacing-xl);">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--spacing-md);">
+                    <div>
+                        <label style="display: block; margin-bottom: var(--spacing-xs); font-weight: 600;">Tìm kiếm</label>
+                        <input type="text" id="searchDebts" class="input-global" placeholder="Mã nợ, mã hóa đơn..." onkeyup="filterDebts()">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: var(--spacing-xs); font-weight: 600;">Thời hạn</label>
+                        <select id="overdueFilter" class="input-global" onchange="filterDebts()">
+                            <option value="">Tất cả</option>
+                            <option value="CURRENT">Trong hạn</option>
+                            <option value="OVERDUE_1">Quá hạn 1-30 ngày</option>
+                            <option value="OVERDUE_2">Quá hạn 31-60 ngày</option>
+                            <option value="OVERDUE_3">Quá hạn >60 ngày</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: var(--spacing-xs); font-weight: 600;">Sắp xếp</label>
+                        <select id="sortBy" class="input-global" onchange="sortDebts()">
+                            <option value="AMOUNT_DESC">Số tiền cao → thấp</option>
+                            <option value="AMOUNT_ASC">Số tiền thấp → cao</option>
+                            <option value="OLDEST">Tạo lâu nhất trước</option>
+                            <option value="DEBT_ID">Theo mã nợ</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Debts Table -->
+            <div class="admin-table-wrapper">
+                <div class="admin-table-header">
+                    <h2 class="admin-table-title">Danh Sách Công Nợ</h2>
+                    <div class="admin-table-actions">
+                        <button class="btn-global btn-outline-global" onclick="exportDebts()"><i class="fa-solid fa-file-excel"></i> Xuất Excel</button>
+                    </div>
+                </div>
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Mã Nợ</th>
+                                <th>Mã Hóa Đơn</th>
+                                <th>Số Tiền Còn Lại</th>
+                                <th>Ngày Tạo</th>
+                                <th>Trạng Thái</th>
+                                <th>Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="debtsTableBody">
+                            <tr><td colspan="6" style="text-align: center; padding: var(--spacing-xl);"><div class="spinner-global" style="margin: 0 auto;"></div></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- View Debt Details Modal -->
+    <div class="admin-modal-overlay" id="viewDebtModal">
+        <div class="admin-modal-content" style="max-width: 800px;">
+            <div class="admin-modal-header">
+                <h3 class="admin-modal-title">Chi Tiết Công Nợ</h3>
+                <button class="admin-modal-close" onclick="closeViewDebtModal()"><i class="fa-solid fa-circle-xmark"></i></button>
+            </div>
+            <div class="admin-modal-body" id="debtDetailsContent">
+                <!-- Content will be dynamically loaded -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Debt Modal -->
+    <div class="admin-modal-overlay" id="editDebtModal">
+        <div class="admin-modal-content">
+            <div class="admin-modal-header">
+                <h3 class="admin-modal-title">Chỉnh Sửa Công Nợ</h3>
+                <button class="admin-modal-close" onclick="closeEditDebtModal()"><i class="fa-solid fa-circle-xmark"></i></button>
+            </div>
+            <div class="admin-modal-body">
+                <form id="editDebtForm" onsubmit="handleEditDebt(event)">
+                    <input type="hidden" id="editDebtId">
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Mã Hóa Đơn</label>
+                        <p id="editDebtBillId" style="font-weight: 600; margin: 4px 0;"></p>
+                    </div>
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Số Tiền Còn Lại (VNĐ) *</label>
+                        <input type="number" class="admin-form-input" id="editDebtRemainingAmount" min="0" required>
+                    </div>
+                    <div class="admin-modal-footer">
+                        <button type="button" class="btn-global btn-outline-global" onclick="closeEditDebtModal()">Hủy</button>
+                        <button type="submit" class="btn-global btn-success-global">Lưu Thay Đổi</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Send Reminder Modal -->
+    <div class="admin-modal-overlay" id="reminderModal">
+        <div class="admin-modal-content">
+            <div class="admin-modal-header">
+                <h3 class="admin-modal-title">Gửi Thông Báo Nhắc Nợ</h3>
+                <button class="admin-modal-close" onclick="closeReminderModal()"><i class="fa-solid fa-circle-xmark"></i></button>
+            </div>
+            <div class="admin-modal-body">
+                <form id="reminderForm" onsubmit="handleSendReminder(event)">
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Gửi đến *</label>
+                        <select class="admin-form-input" id="reminderScope" required>
+                            <option value="">-- Chọn đối tượng --</option>
+                            <option value="ALL">Tất cả cư dân nợ</option>
+                            <option value="OVERDUE">Chỉ nợ quá hạn</option>
+                            <option value="HIGH_DEBT">Nợ trên 10 triệu</option>
+                        </select>
+                    </div>
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Phương thức *</label>
+                        <div style="display: flex; gap: var(--spacing-md);">
+                            <label style="display: flex; align-items: center; gap: 8px;">
+                                <input type="checkbox" name="method" value="SMS"> SMS
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 8px;">
+                                <input type="checkbox" name="method" value="EMAIL"> Email
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 8px;">
+                                <input type="checkbox" name="method" value="APP"> Thông báo App
+                            </label>
+                        </div>
+                    </div>
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Nội dung thông báo</label>
+                        <textarea class="admin-form-input" id="reminderMessage" rows="4" placeholder="Nội dung nhắc nhở sẽ được tạo tự động..."></textarea>
+                    </div>
+                    <div class="admin-modal-footer">
+                        <button type="button" class="btn-global btn-outline-global" onclick="closeReminderModal()">Hủy</button>
+                        <button type="submit" class="btn-global btn-warning-global">📤 Gửi Thông Báo</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allDebts = [];
+
+        function toggleAdminSidebar() {
+            document.getElementById('adminSidebar').classList.toggle('open-sidebar-admin');
+            document.getElementById('adminSidebarOverlay').classList.toggle('active-overlay-admin');
+        }
+
+        function handleAdminLogout() {
+            if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
+                authService.logout();
+            }
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainerAdmin');
+            const toast = document.createElement('div');
+            toast.className = `toast-global toast-${type}-global`;
+            const icons = { success: '<i class="fa-solid fa-circle-check"></i>', error: '<i class="fa-solid fa-triangle-exclamation"></i>', warning: '<i class="fa-solid fa-exclamation-triangle"></i>', info: '<i class="fa-solid fa-info-circle"></i>' };
+            toast.innerHTML = `<span class="toast-icon-global">${icons[type]}</span><span>${message}</span><span class="toast-close-global" onclick="this.parentElement.remove()"><i class="fa-solid fa-circle-xmark"></i></span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        async function loadDebts() {
+            try {
+                const token = authService.getToken();
+                const response = await fetch('https://localhost:7214/api/Debts', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                allDebts = await response.json();
+            } catch (err) {
+                showToast('Lỗi tải công nợ: ' + err.message, 'error');
+                allDebts = [];
+            }
+            updateStatistics();
+            displayDebts(allDebts);
+        }
+
+        function getDaysSince(dateStr) {
+            return Math.floor((Date.now() - new Date(dateStr).getTime()) / (1000 * 60 * 60 * 24));
+        }
+
+        function updateStatistics() {
+            const totalDebt = allDebts.reduce((sum, d) => sum + d.remainingAmount, 0);
+            const debtorsCount = allDebts.length;
+            document.getElementById('totalDebt').textContent = formatCurrency(totalDebt);
+            document.getElementById('debtorsCount').textContent = debtorsCount;
+        }
+
+        function displayDebts(debts) {
+            const tbody = document.getElementById('debtsTableBody');
+            if (debts.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: var(--spacing-xl);">Không có công nợ</td></tr>';
+                return;
+            }
+
+            const statusMap = { 'Pending': 'Chờ thanh toán', 'Paid': 'Đã thanh toán', 'Overdue': 'Quá hạn' };
+
+            tbody.innerHTML = debts.map(d => {
+                const days = getDaysSince(d.createdAt);
+                let statusClass = 'badge-pending-global';
+                if (d.status === 'Paid') statusClass = 'badge-paid-global';
+                else if (d.status === 'Overdue' || days > 30) statusClass = 'badge-error-global';
+
+                const statusLabel = statusMap[d.status] || d.status;
+
+                return `
+                    <tr>
+                        <td debtId="${d.debtId}"><strong>${d.debtId}</strong></td>
+                        <td debtId="${d.debtId}">${d.billId}</td>
+                        <td debtId="${d.debtId}"><strong style="color: #d32f2f;">${formatCurrency(d.remainingAmount)}</strong></td>
+                        <td debtId="${d.debtId}">${new Date(d.createdAt).toLocaleDateString('vi-VN')}</td>
+                        <td debtId="${d.debtId}"><span class="badge-global ${statusClass}">${statusLabel}</span></td>
+                        <td debtId="${d.debtId}">
+                            <div class="admin-table-actions-cell">
+                                <button class="admin-action-btn view-btn" onclick="viewDebtDetails(${d.debtId})" title="Xem chi tiết"><i class="fa-solid fa-eye"></i></button>
+                                <button class="admin-action-btn edit-btn" onclick="editDebt(${d.debtId})" title="Chỉnh sửa"><i class="fa-solid fa-pen-to-square"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterDebts() {
+            const search = document.getElementById('searchDebts').value.toLowerCase();
+            const overdueLevel = document.getElementById('overdueFilter').value;
+
+            const filtered = allDebts.filter(d => {
+                const matchSearch = String(d.debtId).includes(search) || String(d.billId).includes(search);
+
+                const days = getDaysSince(d.createdAt);
+                let matchOverdue = true;
+                if (overdueLevel === 'CURRENT') matchOverdue = days <= 0;
+                else if (overdueLevel === 'OVERDUE_1') matchOverdue = days > 0 && days <= 30;
+                else if (overdueLevel === 'OVERDUE_2') matchOverdue = days > 30 && days <= 60;
+                else if (overdueLevel === 'OVERDUE_3') matchOverdue = days > 60;
+
+                return matchSearch && matchOverdue;
+            });
+
+            displayDebts(filtered);
+        }
+
+        function sortDebts() {
+            const sortBy = document.getElementById('sortBy').value;
+            const sorted = [...allDebts];
+
+            if (sortBy === 'AMOUNT_DESC') {
+                sorted.sort((a, b) => b.remainingAmount - a.remainingAmount);
+            } else if (sortBy === 'AMOUNT_ASC') {
+                sorted.sort((a, b) => a.remainingAmount - b.remainingAmount);
+            } else if (sortBy === 'OLDEST') {
+                sorted.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+            } else if (sortBy === 'DEBT_ID') {
+                sorted.sort((a, b) => a.debtId - b.debtId);
+            }
+
+            displayDebts(sorted);
+        }
+
+        function viewDebtDetails(debtId) {
+            const debt = allDebts.find(d => d.debtId === debtId);
+            if (!debt) return;
+
+            const statusMap = { 'Pending': 'Chờ thanh toán', 'Paid': 'Đã thanh toán', 'Overdue': 'Quá hạn' };
+            const days = getDaysSince(debt.createdAt);
+
+            const content = `
+                <div style="display: grid; gap: var(--spacing-lg);">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-md);">
+                        <div><strong>Mã Nợ:</strong><p>${debt.debtId}</p></div>
+                        <div><strong>Mã Hóa Đơn:</strong><p>${debt.billId}</p></div>
+                        <div><strong>Số tiền còn lại:</strong><p><strong style="font-size: 1.3em; color: #d32f2f;">${formatCurrency(debt.remainingAmount)}</strong></p></div>
+                        <div><strong>Trạng thái:</strong><p>${statusMap[debt.status] || debt.status}</p></div>
+                        <div><strong>Ngày tạo:</strong><p>${new Date(debt.createdAt).toLocaleDateString('vi-VN')}</p></div>
+                        <div><strong>Số ngày kể từ tạo:</strong><p>${days} ngày</p></div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('debtDetailsContent').innerHTML = content;
+            document.getElementById('viewDebtModal').classList.add('active-modal');
+        }
+
+        function editDebt(debtId) {
+            const debt = allDebts.find(d => d.debtId === debtId);
+            if (!debt) return;
+            document.getElementById('editDebtId').value = debt.debtId;
+            document.getElementById('editDebtBillId').textContent = debt.billId;
+            document.getElementById('editDebtRemainingAmount').value = debt.remainingAmount;
+            document.getElementById('editDebtModal').classList.add('active-modal');
+        }
+
+        function closeEditDebtModal() {
+            document.getElementById('editDebtModal').classList.remove('active-modal');
+            document.getElementById('editDebtForm').reset();
+        }
+
+        async function handleEditDebt(event) {
+            event.preventDefault();
+            const debtId = document.getElementById('editDebtId').value;
+            const remainingAmount = Number(document.getElementById('editDebtRemainingAmount').value);
+            try {
+                const token = authService.getToken();
+                const response = await fetch(`https://localhost:7214/api/Debts/${debtId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ remainingAmount })
+                });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const idx = allDebts.findIndex(d => d.debtId == debtId);
+                if (idx !== -1) allDebts[idx].remainingAmount = remainingAmount;
+                updateStatistics();
+                displayDebts(allDebts);
+                showToast('Đã cập nhật công nợ thành công!', 'success');
+                closeEditDebtModal();
+            } catch (err) {
+                showToast('Lỗi khi cập nhật: ' + err.message, 'error');
+            }
+        }
+
+        function closeViewDebtModal() {
+            document.getElementById('viewDebtModal').classList.remove('active-modal');
+        }
+
+        function sendReminders() {
+            document.getElementById('reminderModal').classList.add('active-modal');
+        }
+
+        function closeReminderModal() {
+            document.getElementById('reminderModal').classList.remove('active-modal');
+            document.getElementById('reminderForm').reset();
+        }
+
+        async function handleSendReminder(event) {
+            event.preventDefault();
+            const scope = document.getElementById('reminderScope').value;
+            const methods = Array.from(document.querySelectorAll('input[name="method"]:checked')).map(cb => cb.value);
+            
+            if (methods.length === 0) {
+                showToast('Vui lòng chọn ít nhất một phương thức gửi!', 'warning');
+                return;
+            }
+
+            showToast('Đang gửi thông báo nhắc nợ...', 'info');
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            showToast('Đã gửi thông báo thành công!', 'success');
+            closeReminderModal();
+        }
+
+        function sendReminderToTenant(apartment) {
+            showToast(`Đang gửi nhắc nợ đến căn hộ ${apartment}...`, 'info');
+            setTimeout(() => showToast('Đã gửi thông báo!', 'success'), 1000);
+        }
+
+        function callTenant(phone) {
+            showToast(`Gọi đến số ${phone}`, 'info');
+        }
+
+        function exportDebts() {
+            showToast('Đang xuất dữ liệu công nợ...', 'info');
+            setTimeout(() => showToast('Xuất file thành công!', 'success'), 1000);
+        }
+
+        function refreshDebts() {
+            loadDebts().then(() => showToast('Đã cập nhật!', 'success'));
+        }
+
+        function checkAuth() {
+            const token = authService.getToken();
+            const userRole = authService.getUserRole();
+            if (!token || userRole !== 'ADMIN') {
+                window.location.href = '../login.html';
+                return false;
+            }
+            return true;
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof authService === 'undefined') {
+                const s = document.createElement('script');
+                s.src = '../js/auth.js';
+                s.onload = () => { if (checkAuth()) loadDebts(); };
+                document.head.appendChild(s);
+            } else {
+                if (checkAuth()) loadDebts();
+            }
+        });
+    </script>
+</body>
+</html>

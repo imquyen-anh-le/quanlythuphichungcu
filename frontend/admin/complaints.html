@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Khiếu Nại - Admin | Hệ Thống Quản Lý Chung Cư Đức Trần</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../fontawesome-free-6.6.0-web/css/all.min.css">
+</head>
+<body>
+    <button class="admin-mobile-menu-btn" onclick="toggleAdminSidebar()">☰</button>
+    <div class="admin-sidebar-overlay" id="adminSidebarOverlay" onclick="toggleAdminSidebar()"></div>
+
+    <div class="admin-layout-container">
+        <aside class="admin-sidebar-nav" id="adminSidebar">
+                <nav class="admin-sidebar-header">
+                    <div class="admin-logo-section">
+                        <div class="admin-logo-icon"><i class="fa-brands fa-black-tie"></i></div>
+                        <div class="admin-logo-text">
+                            <h2>Hệ thống Quản Trị</h2>
+                            <p>Đức Trần Apartment</p>
+                        </div>
+                    </div>
+                </nav> 
+                <a href="dashboard.html" class="admin-nav-item">
+                    <span class="admin-nav-icon">📊</span>
+                    <span class="admin-nav-text">Tổng Quan</span>
+                </a>
+                <a href="tenants.html" class="admin-nav-item">
+                    <span class="admin-nav-icon">👥</span>
+                    <span class="admin-nav-text">Cư Dân</span>
+                </a>
+                <a href="apartments.html" class="admin-nav-item"><span class="admin-nav-icon">🏢</span><span class="admin-nav-text">Quản Lý Căn Hộ</span></a>
+                <a href="bills.html" class="admin-nav-item"><span class="admin-nav-icon">💰</span><span class="admin-nav-text">Hóa Đơn</span></a>
+                <a href="payments.html" class="admin-nav-item"><span class="admin-nav-icon">💳</span><span class="admin-nav-text">Thanh Toán</span></a>
+                <a href="debts.html" class="admin-nav-item"><span class="admin-nav-icon">📋</span><span class="admin-nav-text">Công Nợ</span></a>
+                <a href="pricing.html" class="admin-nav-item"><span class="admin-nav-icon">💵</span><span class="admin-nav-text">Giá Dịch Vụ</span></a>
+                <a href="reports.html" class="admin-nav-item"><span class="admin-nav-icon">📈</span><span class="admin-nav-text">Báo Cáo</span></a>
+                <a href="complaints.html" class="admin-nav-item active-nav-admin"><span class="admin-nav-icon">📢</span><span class="admin-nav-text">Khiếu Nại</span></a>
+            
+                <div class="admin-sidebar-footer">
+                    <button class="admin-logout-btn" onclick="handleAdminLogout()"><span><i class="fa-solid fa-person-running"></i></span><span>Đăng Xuất</span></button>
+                </div>
+        </aside>
+
+        <main class="admin-main-content">
+            <header class="admin-content-header">
+                <div class="admin-header-left">
+                    <h1>Quản Lý Khiếu Nại</h1>
+                    <div class="admin-breadcrumb"><span>Dashboard</span><span>›</span><span>Khiếu Nại</span></div>
+                </div>
+                <div class="admin-header-actions">
+                    <button class="btn-global btn-outline-global" onclick="refreshComplaints()">
+                        <i class="fa-solid fa-rotate"></i> Làm mới
+                    </button>
+                </div>
+            </header>
+
+            <div class="toast-container-global" id="toastContainerAdmin"></div>
+
+            
+
+            <!-- Filter Section -->
+            <div class="card-global" style="margin-bottom: var(--spacing-xl);">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--spacing-md);">
+                    <div>
+                        <label style="display: block; margin-bottom: var(--spacing-xs); font-weight: 600;">Tìm kiếm</label>
+                        <input type="text" id="searchComplaints" class="input-global" placeholder="Mã khiếu nại, căn hộ, cư dân..." onkeyup="filterComplaints()">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: var(--spacing-xs); font-weight: 600;">Trạng thái</label>
+                        <select id="statusFilter" class="input-global" onchange="filterComplaints()">
+                            <option value="">Tất cả</option>
+                            <option value="Pending">Đang giải quyết</option>
+                            <option value="Resolved">Đã giải quyết</option>
+                            <option value="Reject">Đã từ chối</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Complaints Table -->
+            <div class="admin-table-wrapper">
+                <div class="admin-table-header">
+                    <h2 class="admin-table-title">Danh Sách Khiếu Nại</h2>
+                </div>
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Mã KN</th>
+                                <th>Mã hóa đơn</th>
+                                <th>Cư Dân</th>
+                                <th>SĐT</th>
+                                <th>Tiêu Đề</th>
+                                <th>Trạng Thái</th>
+                                <th>Ngày Tạo</th>
+                                <th>Loại</th>
+                                <th>Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="complaintsTableBody">
+                            <tr><td colspan="9" style="text-align: center; padding: var(--spacing-xl);"><div class="spinner-global" style="margin: 0 auto;"></div></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- View Complaint Details Modal -->
+    <div class="admin-modal-overlay" id="viewComplaintModal">
+        <div class="admin-modal-content" style="max-width: 700px;">
+            <div class="admin-modal-header">
+                <h3 class="admin-modal-title">Chi Tiết Khiếu Nại</h3>
+                <button class="admin-modal-close" onclick="closeViewComplaintModal()"><i class="fa-solid fa-circle-xmark"></i></button>
+            </div>
+            <div class="admin-modal-body" id="complaintDetailsContent">
+                <!-- Content will be dynamically loaded -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Status Modal -->
+    <div class="admin-modal-overlay" id="updateStatusModal">
+        <div class="admin-modal-content" style="max-width: 500px;">
+            <div class="admin-modal-header">
+                <h3 class="admin-modal-title">Cập Nhật Trạng Thái</h3>
+                <button class="admin-modal-close" onclick="closeUpdateStatusModal()"><i class="fa-solid fa-circle-xmark"></i></button>
+            </div>
+            <div class="admin-modal-body">
+                <form id="updateStatusForm" onsubmit="handleUpdateStatus(event)">
+                    <input type="hidden" id="updateComplaintId">
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Trạng Thái Mới *</label>
+                        <select class="admin-form-input" id="newStatus" required>
+                            <option value="">-- Chọn trạng thái --</option>
+                            <option value="Pending">Đang giải quyết</option>
+                            <option value="Resolved">Đã giải quyết</option>
+                            <option value="Reject">Đã từ chối</option>
+                        </select>
+                    </div>
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Ghi Chú Xử Lý</label>
+                        <textarea class="admin-form-input" id="statusNote" rows="3" placeholder="Ghi chú về việc xử lý khiếu nại..."></textarea>
+                    </div>
+                    <div class="admin-modal-footer">
+                        <button type="button" class="btn-global btn-outline-global" onclick="closeUpdateStatusModal()">Hủy</button>
+                        <button type="submit" class="btn-global btn-primary-global">Cập Nhật</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script>
+        const API_BASE = 'https://localhost:7214/api';
+        let allComplaints = [];
+
+        function toggleAdminSidebar() {
+            document.getElementById('adminSidebar').classList.toggle('open-sidebar-admin');
+            document.getElementById('adminSidebarOverlay').classList.toggle('active-overlay-admin');
+        }
+
+        function handleAdminLogout() {
+            if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
+                authService.logout();
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainerAdmin');
+            const toast = document.createElement('div');
+            toast.className = `toast-global toast-${type}-global`;
+            const icons = { success: '<i class="fa-solid fa-circle-check"></i>', error: '<i class="fa-solid fa-triangle-exclamation"></i>', warning: '<i class="fa-solid fa-exclamation-triangle"></i>', info: '<i class="fa-solid fa-info-circle"></i>' };
+            toast.innerHTML = `<span class="toast-icon-global">${icons[type]}</span><span>${message}</span><span class="toast-close-global" onclick="this.parentElement.remove()"><i class="fa-solid fa-circle-xmark"></i></span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function formatDateTime(isoString) {
+            if (!isoString) return '—';
+            const d = new Date(isoString);
+            const pad = n => String(n).padStart(2, '0');
+            return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+
+        async function loadComplaints() {
+            const tbody = document.getElementById('complaintsTableBody');
+            tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:var(--spacing-xl);"><div class="spinner-global" style="margin:0 auto;"></div></td></tr>';
+
+            try {
+                const token = authService.getToken();
+                const res = await fetch(`${API_BASE}/Complaints/Admin_get_dt_cp`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    credentials: 'include'
+                });
+
+                if (!res.ok) {
+                    const msg = await res.text().catch(() => res.statusText);
+                    showToast(`Lỗi tải dữ liệu: ${msg}`, 'error');
+                    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:var(--spacing-xl);">Không thể tải dữ liệu khiếu nại.</td></tr>';
+                    return;
+                }
+
+                allComplaints = await res.json();
+                displayComplaints(allComplaints);
+            } catch (err) {
+                console.error('[Complaints] Fetch error:', err);
+                showToast('Không thể kết nối đến máy chủ.', 'error');
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:var(--spacing-xl);">Lỗi kết nối máy chủ.</td></tr>';
+            }
+        }
+
+        const TYPE_LABELS = {
+            'FACILITY': 'Cơ sở vật chất',
+            'SERVICE': 'Dịch vụ',
+            'NOISE': 'Tiếng ồn',
+            'SECURITY': 'An ninh',
+            'OTHER': 'Khác'
+        };
+
+        const STATUS_BADGES = {
+            'Pending':  '<span class="badge-global badge-pending-global">Đang giải quyết</span>',
+            'Resolved': '<span class="badge-global badge-paid-global">Đã giải quyết</span>',
+            'Reject': '<span class="badge-global" style="background:#dc3545;color:#fff;">Đã từ chối</span>'
+        };
+
+        function displayComplaints(complaints) {
+            const tbody = document.getElementById('complaintsTableBody');
+            if (!complaints || complaints.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:var(--spacing-xl);">Không tìm thấy khiếu nại</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = complaints.map(c => {
+                const typeLabel = TYPE_LABELS[c.typeCP] || c.typeCP || ' ';
+                const statusBadge = STATUS_BADGES[c.status] || `<span class="badge-global">${c.status}</span>`;
+                const isPending = c.status === 'Pending';
+
+                return `
+                <tr>
+                    <td><strong>${c.complaintId}</strong></td>
+                    <td>${c.billId}</td>
+                    <td>${c.username || '—'}</td>
+                    <td>${c.phone || '—'}</td>
+                    <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${c.title || ''}">${c.title || '—'}</td>
+                    <td>${statusBadge}</td>
+                    <td>${formatDateTime(c.createdAt)}</td>
+                    <td><span class="badge-info">${typeLabel}</span></td>
+                    <td>
+                        <div class="admin-table-actions-cell">
+                            <button class="admin-action-btn view-btn" style="background-color:#0071dd; color: #fff;" onclick="viewComplaintDetails(${c.complaintId})" title="Xem chi tiết">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                            <button class="admin-action-btn resolved-btn" style="background-color:#198754; color: #fff;" onclick="quickUpdateStatus(${c.complaintId},'Resolved')" title="Giải quyết" ${!isPending ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''}>
+                                <i class="fa-solid fa-check"></i>
+                            </button>
+                            <button class="admin-action-btn delete-btn" style="background-color:#dc3545; color: #fff;" onclick="quickUpdateStatus(${c.complaintId},'Reject')" title="Từ chối" ${!isPending ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''}>
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function filterComplaints() {
+            const search = document.getElementById('searchComplaints').value.toLowerCase();
+            const status = document.getElementById('statusFilter').value;
+            const type = document.getElementById('typeFilter').value;
+
+            const filtered = allComplaints.filter(c => {
+                const matchSearch = String(c.complaintId).includes(search) ||
+                                    (c.username || '').toLowerCase().includes(search) ||
+                                    (c.phone || '').toLowerCase().includes(search) ||
+                                    (c.title || '').toLowerCase().includes(search);
+                const matchStatus = !status || c.status === status;
+                const matchType   = !type   || c.typeCP === type;
+                return matchSearch && matchStatus && matchType;
+            });
+
+            displayComplaints(filtered);
+        }
+
+        function viewComplaintDetails(id) {
+            const complaint = allComplaints.find(c => c.complaintId === id);
+            if (!complaint) return;
+
+            const typeLabel  = TYPE_LABELS[complaint.typeCP] || complaint.typeCP || '—';
+            const statusBadge = STATUS_BADGES[complaint.status] || `<span class="badge-global">${complaint.status}</span>`;
+
+            const content = `
+                <div style="display:grid;gap:var(--spacing-md);">
+                    <div><strong>Mã khiếu nại:</strong><p>${complaint.complaintId}</p></div>
+                    <div><strong>Mã hóa đơn:</strong><p>${complaint.billId}</p></div>
+                    <div><strong>Cư dân:</strong><p>${complaint.username || '—'}</p></div>
+                    <div><strong>SĐT:</strong><p>${complaint.phone || '—'}</p></div>
+                    <div><strong>Loại khiếu nại:</strong><p><span class="badge-global badge-info">${typeLabel}</span></p></div>
+                    <div><strong>Tiêu đề:</strong><p>${complaint.title || '—'}</p></div>
+                    <div><strong>Nội dung:</strong><p>${complaint.content || '—'}</p></div>
+                    <div><strong>Trạng thái:</strong><p>${statusBadge}</p></div>
+                    <div><strong>Ngày tạo:</strong><p>${formatDateTime(complaint.createdAt)}</p></div>
+                </div>
+            `;
+
+            document.getElementById('complaintDetailsContent').innerHTML = content;
+            document.getElementById('viewComplaintModal').classList.add('active-modal');
+        }
+
+        function closeViewComplaintModal() {
+            document.getElementById('viewComplaintModal').classList.remove('active-modal');
+        }
+
+        function openUpdateStatusModal(id) {
+            document.getElementById('updateComplaintId').value = id;
+            document.getElementById('updateStatusModal').classList.add('active-modal');
+        }
+
+        function closeUpdateStatusModal() {
+            document.getElementById('updateStatusModal').classList.remove('active-modal');
+            document.getElementById('updateStatusForm').reset();
+        }
+
+        async function handleUpdateStatus(event) {
+            event.preventDefault();
+            const id = parseInt(document.getElementById('updateComplaintId').value);
+            const newStatus = document.getElementById('newStatus').value;
+            const statusText = { Pending: 'Đang giải quyết', Resolved: 'Đã giải quyết', Reject: 'Đã từ chối' };
+
+            showToast('Đang cập nhật trạng thái...', 'info');
+            await quickUpdateStatus(id, newStatus, /* silent */ true);
+            showToast(`Cập nhật thành "${statusText[newStatus]}" thành công!`, 'success');
+            closeUpdateStatusModal();
+        }
+
+        async function quickUpdateStatus(id, status, silent = false) {
+            const actionText = { Resolved: 'giải quyết', Reject: 'từ chối', Pending: 'chuyển về đang xử lý' };
+            if (!silent && !confirm(`Xác nhận ${actionText[status] || status} khiếu nại #${id}?`)) return;
+
+            try {
+                const token = authService.getToken();
+
+                const res = await fetch(`${API_BASE}/Complaints/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({ Status: status })
+                });
+
+                if (!res.ok) {
+                    const msg = await res.text().catch(() => res.statusText);
+                    showToast(`Lỗi cập nhật: ${msg}`, 'error');
+                    return;
+                }
+
+                // Cập nhật local state, re-render bảng mà không reload trang
+                const complaint = allComplaints.find(c => c.complaintId === id);
+                if (complaint) complaint.status = status;
+                displayComplaints(allComplaints);
+
+                if (!silent) showToast('Cập nhật trạng thái thành công!', 'success');
+            } catch (err) {
+                console.error('[Complaints] Update error:', err);
+                showToast('Không thể kết nối đến máy chủ.', 'error');
+            }
+        }
+
+        function refreshComplaints() {
+            loadComplaints().then(() => showToast('Đã cập nhật!', 'success'));
+        }
+
+        function checkAuth() {
+            const token = authService.getToken();
+            const userRole = authService.getUserRole();
+            if (!token || userRole !== 'ADMIN') {
+                window.location.href = '../login.html';
+                return false;
+            }
+            return true;
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            if (checkAuth()) {
+                loadComplaints();
+            }
+        });
+    </script>
+</body>
+</html>

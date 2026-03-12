@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Hóa Đơn - Admin | Hệ Thống Quản Lý Chung Cư Đức Trần</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../fontawesome-free-6.6.0-web/css/all.min.css">
+    <script src="../js/auth.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+    <button class="admin-mobile-menu-btn" onclick="toggleAdminSidebar()">☰</button>
+    <div class="admin-sidebar-overlay" id="adminSidebarOverlay" onclick="toggleAdminSidebar()"></div>
+
+    <div class="admin-layout-container">
+        <aside class="admin-sidebar-nav" id="adminSidebar">
+            <div class="admin-sidebar-header">
+                <div class="admin-logo-section">
+                    <div class="admin-logo-icon"><i class="fa-brands fa-black-tie"></i></div>
+                    <div class="admin-logo-text">
+                        <h2>Hệ thống Quản Trị</h2>
+                        <p>Đức Trần Apartment</p>
+                    </div>
+                </div>
+            </div>
+            <nav class="admin-nav-menu">
+                <a href="dashboard.html" class="admin-nav-item"><span class="admin-nav-icon">📊</span><span class="admin-nav-text">Tổng Quan</span></a>
+                <a href="tenants.html" class="admin-nav-item"><span class="admin-nav-icon">👥</span><span class="admin-nav-text">Cư Dân</span></a>
+                <a href="apartments.html" class="admin-nav-item"><span class="admin-nav-icon">🏢</span><span class="admin-nav-text">Quản Lý Căn Hộ</span></a>
+                <a href="bills.html" class="admin-nav-item active-nav-admin"><span class="admin-nav-icon">💰</span><span class="admin-nav-text">Hóa Đơn</span></a>
+                <a href="payments.html" class="admin-nav-item"><span class="admin-nav-icon">💳</span><span class="admin-nav-text">Thanh Toán</span></a>
+                <a href="debts.html" class="admin-nav-item"><span class="admin-nav-icon">📋</span><span class="admin-nav-text">Công Nợ</span></a>
+                <a href="pricing.html" class="admin-nav-item"><span class="admin-nav-icon">💵</span><span class="admin-nav-text">Giá Dịch Vụ</span></a>
+                <a href="reports.html" class="admin-nav-item"><span class="admin-nav-icon">📈</span><span class="admin-nav-text">Báo Cáo</span></a>
+                <a href="complaints.html" class="admin-nav-item"><span class="admin-nav-icon">📢</span><span class="admin-nav-text">Khiếu Nại</span></a>
+            </nav>
+            <div class="admin-sidebar-footer">
+                <button class="admin-logout-btn" onclick="handleAdminLogout()"><span><i class="fa-solid fa-person-running"></i></span><span>Đăng Xuất</span></button>
+            </div>
+        </aside>
+
+        <main class="admin-main-content">
+            <header class="admin-content-header">
+                <div class="admin-header-left">
+                    <h1>Quản Lý Hóa Đơn</h1>
+                    <div class="admin-breadcrumb"><span>Dashboard</span><span>›</span><span>Hóa Đơn</span></div>
+                </div>
+                <div class="admin-header-actions">
+                    <button class="btn-global btn-success-global" onclick="showCreateBillModal()">
+                        <i class="fa-solid fa-circle-plus"></i> Tạo Hóa Đơn
+                    </button>
+                </div>
+            </header>
+
+            <div class="toast-container-global" id="toastContainerAdmin"></div>
+            <!-- Filter Section -->
+            <div class="card-global" style="margin-bottom: var(--spacing-xl);">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--spacing-md);">
+                    <div>
+                        <label style="display: block; margin-bottom: var(--spacing-xs); font-weight: 600;">Tìm kiếm</label>
+                        <input type="text" id="searchBills" class="input-global" placeholder="Mã hóa đơn, căn hộ, cư dân..." onkeyup="filterBills()">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: var(--spacing-xs); font-weight: 600;">Tháng</label>
+                        <input type="month" id="monthFilter" class="input-global" onchange="filterBills()">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: var(--spacing-xs); font-weight: 600;">Trạng thái</label>
+                        <select id="statusFilter" class="input-global" onchange="filterBills()">
+                            <option value="">Tất cả</option>
+                            <option value="Paid">Đã thanh toán</option>
+                            <option value="Unpaid">Chưa thanh toán</option>
+                            <option value="Partial">TT Một phần</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bills Table -->
+            <div class="admin-table-wrapper">
+                <div class="admin-table-header">
+                    <h2 class="admin-table-title">Danh Sách Hóa Đơn</h2>
+                    <div class="admin-table-actions">
+                        <button class="btn-global btn-outline-global" onclick="exportBills()"><i class="fa-solid fa-file-excel"></i> Xuất Excel</button>
+                        <button class="btn-global btn-outline-global" onclick="refreshBills()"><i class="fa-solid fa-arrow-rotate-right"></i> Làm mới</button>
+                    </div>
+                </div>
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Mã HĐ</th>
+                                <th>Căn Hộ</th>
+                                <th>Tháng</th>
+                                <th>Tổng Tiền</th>
+                                <th>Hạn TT</th>
+                                <th>Trạng Thái</th>
+                                <th>Thao Tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="billsTableBody">
+                            <tr><td colspan="7" style="text-align: center; padding: var(--spacing-xl);"><div class="spinner-global" style="margin: 0 auto;"></div></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Create Bill Modal -->
+    <div class="admin-modal-overlay" id="createBillModal">
+        <div class="admin-modal-content" style="max-width: 900px;">
+            <div class="admin-modal-header">
+                <h3 class="admin-modal-title">Tạo Hóa Đơn Mới</h3>
+                <button class="admin-modal-close" onclick="closeCreateBillModal()"><i class="fa-solid fa-circle-xmark"></i></button>
+            </div>
+            <div class="admin-modal-body">
+                <form id="createBillForm" onsubmit="handleCreateBill(event)">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-md);">
+                        <div class="admin-form-group">
+                            <label class="admin-form-label">Loại Căn Hộ <span style="color: red;">(* lưu ý chọn loại căn hộ trước)</span> </label>
+                            <select class="admin-form-input" id="billApartmentType" onchange="populateApartmentDropdown()" required>
+                                <option value="">-- Chọn loại --</option>
+                                <option value="OWN">Đã mua</option>
+                                <option value="RENT">Thuê</option>
+                            </select>
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-form-label">Căn Hộ *</label>
+                            <select class="admin-form-input" id="billApartment" onchange="loadApartmentInfo()" required>
+                                <option value="">-- Chọn căn hộ --</option>
+                            </select>
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-form-label">Tháng Hóa Đơn *</label>
+                            <input type="month" class="admin-form-input" id="billMonth" required>
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-form-label">Hạn Thanh Toán *</label>
+                            <input type="date" class="admin-form-input" id="billDueDate" required>
+                        </div>
+                    </div>
+
+                    <hr style="margin: var(--spacing-lg) 0; border: none; border-top: 1px solid #e0e0e0;">
+                    <h4 style="margin-bottom: var(--spacing-md);">Chi Tiết Hóa Đơn</h4>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-md);">
+                        <div class="admin-form-group">
+                            <label class="admin-form-label">Tiền Phòng (VNĐ) <span style="color: red;">(* căn hộ đã mua thì tiền phòng = 0)</span></label>
+                            <input type="number" class="admin-form-input" id="roomPrice" min="0" onchange="calculateTotal()" required>
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-form-label">Tiền Điện</label>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                                <input type="number" class="admin-form-input" id="electricityUsage" placeholder="Số kWh" min="0" onchange="calculateElectricity()">
+                                <input type="number" class="admin-form-input" id="electricityAmount" placeholder="Thành tiền" min="0" readonly>
+                            </div>
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-form-label">Tiền Nước</label>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                                <input type="number" class="admin-form-input" id="waterUsage" placeholder="Số m³" min="0" onchange="calculateWater()">
+                                <input type="number" class="admin-form-input" id="waterAmount" placeholder="Thành tiền" min="0" readonly>
+                            </div>
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-form-label">Internet (VNĐ) <span style="color: var(--info-color); font-size:0.85em;">(tự động từ bảng giá)</span></label>
+                            <input type="number" class="admin-form-input" id="internetFee" value="0" min="0" readonly style="background:#f5f5f5;">
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-form-label">Gửi Xe (VNĐ) <span style="color: var(--info-color); font-size:0.85em;">(tự động từ bảng giá)</span></label>
+                            <input type="number" class="admin-form-input" id="parkingFee" value="0" min="0" readonly style="background:#f5f5f5;">
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-form-label">Tiền Rác (VNĐ) <span style="color: var(--info-color); font-size:0.85em;">(tự động từ bảng giá)</span></label>
+                            <input type="number" class="admin-form-input" id="garbageFee" value="0" min="0" readonly style="background:#f5f5f5;">
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-form-label">Chi Phí Phát Sinh (Chọn nhiều dịch vụ)</label>
+                            <div id="additionalChargesContainer"></div>
+                        </div>
+                        <div class="admin-form-group">
+                            <label class="admin-form-label"><strong>Tổng Tiền (VNĐ)</strong></label>
+                            <input type="number" class="admin-form-input" id="totalAmount" readonly style="font-weight: bold; font-size: 1.1em;">
+                        </div>
+                    </div>
+
+                    <div class="admin-modal-footer">
+                        <button type="button" class="btn-global btn-outline-global" onclick="closeCreateBillModal()"><i class="fa-solid fa-ban"></i>  Hủy</button>
+                        <button type="submit" class="btn-global btn-success-global"><i class="fa-solid fa-circle-check"></i> Tạo Hóa Đơn</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bulk Create Modal -->
+    <div class="admin-modal-overlay" id="bulkCreateModal">
+        <div class="admin-modal-content">
+            <div class="admin-modal-header">
+                <h3 class="admin-modal-title">Tạo Hóa Đơn Hàng Loạt</h3>
+                <button class="admin-modal-close" onclick="closeBulkCreateModal()"><i class="fa-solid fa-circle-xmark"></i></button>
+            </div>
+            <div class="admin-modal-body">
+                <form id="bulkCreateForm" onsubmit="handleBulkCreate(event)">
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Tháng Hóa Đơn *</label>
+                        <input type="month" class="admin-form-input" id="bulkMonth" required>
+                    </div>
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Hạn Thanh Toán *</label>
+                        <input type="date" class="admin-form-input" id="bulkDueDate" required>
+                    </div>
+                    <div class="admin-form-group">
+                        <label class="admin-form-label">Áp Dụng Cho *</label>
+                        <select class="admin-form-input" id="bulkScope" required>
+                            <option value="">-- Chọn phạm vi --</option>
+                            <option value="ALL">Tất cả căn hộ đã cho thuê</option>
+                            <option value="OWN">Chỉ căn hộ đã mua</option>
+                            <option value="RENT">Chỉ căn hộ thuê</option>
+                        </select>
+                    </div>
+                    <div class="alert-global alert-info-global">
+                        <i class="fa-solid fa-circle-info"></i>
+                        Hệ thống sẽ tự động tính toán dựa trên giá dịch vụ và diện tích căn hộ.
+                    </div>
+                    <div class="admin-modal-footer" style="margin-top: 20px;">
+                        <button type="button" class="btn-global btn-outline-global" onclick="closeBulkCreateModal()"><i class="fa-solid fa-ban"></i> Hủy</button>
+                        <button type="submit" class="btn-global btn-primary-global"><i class="fa-solid fa-circle-check"></i> Tạo Hàng Loạt</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Bill Modal -->
+    <div class="admin-modal-overlay" id="editBillModal">
+        <div class="admin-modal-content" style="max-width: 860px;">
+            <div class="admin-modal-header">
+                <h3 class="admin-modal-title"><i class="fa-solid fa-pen-to-square"></i> Sửa Hóa Đơn</h3>
+                <button class="admin-modal-close" onclick="closeEditBillModal()"><i class="fa-solid fa-circle-xmark"></i></button>
+            </div>
+            <div class="admin-modal-body">
+                <form id="editBillForm" onsubmit="handleUpdateBill(event)">
+                    <input type="hidden" id="editBillId">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-md);">
+
+                        <div class="admin-form-group">
+                            <label class="admin-form-label">Căn Hộ *</label>
+                            <select class="admin-form-input" id="editApartmentSelect" required>
+                                <option value="">-- Đang tải... --</option>
+                            </select>
+                        </div>
+
+                        <div class="admin-form-group">
+                            <label class="admin-form-label">Trạng Thái *</label>
+                            <select class="admin-form-input" id="editStatus" required>
+                                <option value="Unpaid">Chưa TT</option>
+                                <option value="Partial">TT 1 Phần</option>
+                                <option value="Paid">Đã TT</option>
+                            </select>
+                        </div>
+
+                        <div class="admin-form-group">
+                            <label class="admin-form-label">Tháng Hóa Đơn *</label>
+                            <input type="month" class="admin-form-input" id="editBillMonth" required>
+                        </div>
+
+                        <div class="admin-form-group">
+                            <label class="admin-form-label">Hạn Thanh Toán *</label>
+                            <input type="date" class="admin-form-input" id="editBillDueDate" required>
+                        </div>
+
+                        <div class="admin-form-group">
+                            <label class="admin-form-label">Tiền Phòng (VNĐ)</label>
+                            <input type="number" class="admin-form-input" id="editRoomFee" min="0" onchange="editCalcTotal()">
+                        </div>
+
+                        <div class="admin-form-group">
+                            <label class="admin-form-label">Tiền Điện</label>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                                <input type="number" class="admin-form-input" id="editElectricityUsage" placeholder="Số kWh" min="0" onchange="editCalcElectricity()">
+                                <input type="number" class="admin-form-input" id="editElectricityAmount" placeholder="Thành tiền" min="0" readonly style="background:#f5f5f5;">
+                            </div>
+                        </div>
+
+                        <div class="admin-form-group">
+                            <label class="admin-form-label">Tiền Nước</label>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                                <input type="number" class="admin-form-input" id="editWaterUsage" placeholder="Số m³" min="0" onchange="editCalcWater()">
+                                <input type="number" class="admin-form-input" id="editWaterAmount" placeholder="Thành tiền" min="0" readonly style="background:#f5f5f5;">
+                            </div>
+                        </div>
+
+                        <div class="admin-form-group">
+                            <label class="admin-form-label">Internet (VNĐ)</label>
+                            <input type="number" class="admin-form-input" id="editInternetFee" min="0" onchange="editCalcTotal()">
+                        </div>
+
+                        <div class="admin-form-group">
+                            <label class="admin-form-label">Gửi Xe (VNĐ)</label>
+                            <input type="number" class="admin-form-input" id="editParkingFee" min="0" onchange="editCalcTotal()">
+                        </div>
+
+                        <div class="admin-form-group">
+                            <label class="admin-form-label">Tiền Rác (VNĐ)</label>
+                            <input type="number" class="admin-form-input" id="editGarbageFee" min="0" onchange="editCalcTotal()">
+                        </div>
+
+                        <div class="admin-form-group" style="grid-column: span 2;">
+                            <label class="admin-form-label"><strong>Tổng Tiền (VNĐ)</strong></label>
+                            <input type="number" class="admin-form-input" id="editTotalAmount" readonly
+                                style="font-weight: bold; font-size: 1.1em; background: #f5f5f5;">
+                        </div>
+                    </div>
+
+                    <div class="admin-modal-footer">
+                        <button type="button" class="btn-global btn-outline-global" onclick="closeEditBillModal()">
+                            <i class="fa-solid fa-ban"></i> Hủy
+                        </button>
+                        <button type="submit" class="btn-global btn-primary-global">
+                            <i class="fa-solid fa-floppy-disk"></i> Cập Nhật
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Bill Details Modal -->
+    <div class="admin-modal-overlay" id="viewBillModal">
+        <div class="admin-modal-content" style="max-width: 700px;">
+            <div class="admin-modal-header">
+                <h3 class="admin-modal-title">Chi Tiết Hóa Đơn</h3>
+                <button class="admin-modal-close" onclick="closeViewBillModal()"><i class="fa-solid fa-circle-xmark"></i></button>
+            </div>
+            <div class="admin-modal-body" id="billDetailsContent">
+                <!-- Content will be dynamically loaded -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allBills = [];
+        let allApartments = [];
+        let servicePrices = {};
+        let editBillServicePrices = {};
+        let editApartmentsList = [];
+        const BASE_URL = 'https://localhost:7214/api';
+
+        function getAuthHeaders() {
+            const token = authService.getToken();
+            return {
+                'Content-Type': 'application/json',
+                ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+            };
+        }
+
+        function toggleAdminSidebar() {
+            document.getElementById('adminSidebar').classList.toggle('open-sidebar-admin');
+            document.getElementById('adminSidebarOverlay').classList.toggle('active-overlay-admin');
+        }
+
+        function handleAdminLogout() {
+            if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
+                authService.logout();
+            }
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainerAdmin');
+            const toast = document.createElement('div');
+            toast.className = `toast-global toast-${type}-global`;
+            const icons = { success: '<i class="fa-solid fa-circle-check"></i>', error: '<i class="fa-solid fa-ban"></i>', warning: '<i class="fa-solid fa-circle-exclamation"></i>', info: '<i class="fa-solid fa-circle-info"></i>' };
+            toast.innerHTML = `<span class="toast-icon-global">${icons[type]}</span><span>${message}</span><span class="toast-close-global" onclick="this.parentElement.remove()"><i class="fa-solid fa-circle-xmark"></i></span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        async function loadBills() {
+            const tbody = document.getElementById('billsTableBody');
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: var(--spacing-xl);"><div class="spinner-global" style="margin: 0 auto;"></div></td></tr>';
+
+            try {
+                const res = await fetch(`${BASE_URL}/Bills/Bills/get_list_detail_bill_admin`, { headers: getAuthHeaders() });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                console.log('Loaded bills:', data);
+                // Map API fields: hoaDonThang (số tháng), hanTT (hạn thanh toán), totalAmount, status
+                allBills = data.map(b => {
+                    // Hạn TT lấy trực tiếp từ hanTT
+                    const dueDateObj = b.hanTT ? new Date(b.hanTT) : null;
+                    const dueDate = dueDateObj && dueDateObj.getFullYear() > 1
+                        ? dueDateObj.toLocaleDateString('vi-VN')
+                        : '—';
+
+                    // Năm từ hanTT nếu hợp lệ, nếu không dùng năm hiện tại
+                    const year = dueDateObj && dueDateObj.getFullYear() > 1
+                        ? dueDateObj.getFullYear()
+                        : new Date().getFullYear();
+
+                    return {
+                        id:        b.billId,
+                        apartment: b.apartment_name ?? '—',
+                        month:     b.hoaDonThang    || '—',
+                        year,
+                        total:     b.totalAmount    ?? 0,
+                        dueDate,
+                        status:    b.status         ?? 'Unpaid'
+                    };
+                });
+
+                updateStatistics();
+                displayBills(allBills);
+            } catch (err) {
+                showToast('Không thể tải danh sách hóa đơn: ' + err.message, 'error');
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: red;">Lỗi tải dữ liệu, vui lòng thử lại.</td></tr>';
+            }
+
+            await loadApartmentOptions();
+        }
+
+        function updateStatistics() {
+            const paid    = allBills.filter(b => b.status === 'PAID'    || b.status === 'Paid').length;
+            const pending = allBills.filter(b => b.status === 'PENDING' || b.status === 'Unpaid').length;
+            const overdue = allBills.filter(b => b.status === 'OVERDUE' || b.status === 'Overdue').length;
+
+            const elTotal   = document.getElementById('totalBills');
+            const elPaid    = document.getElementById('paidBills');
+            const elPending = document.getElementById('pendingBills');
+            const elOverdue = document.getElementById('overdueBills');
+
+            if (elTotal)   elTotal.textContent   = allBills.length;
+            if (elPaid)    elPaid.textContent    = paid;
+            if (elPending) elPending.textContent = pending;
+            if (elOverdue) elOverdue.textContent = overdue;
+        }
+
+        function displayBills(bills) {
+            const tbody = document.getElementById('billsTableBody');
+            if (!bills || bills.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: var(--spacing-xl);">Không tìm thấy hóa đơn</td></tr>';
+                return;
+            }
+
+            // Normalize status values từ API (có thể trả về 'Paid', 'Unpaid', 'Overdue' hoặc 'PAID', 'PENDING', 'OVERDUE')
+            const statusMap = {
+                'PAID':    { cls: 'badge-paid-global',    label: 'Đã TT' },
+                'Paid':    { cls: 'badge-paid-global',    label: 'Đã TT' },
+                'Unpaid':  { cls: 'badge-overdue-global', label: 'Chưa TT' },
+                'OVERDUE': { cls: 'badge-error-global',   label: 'Quá hạn' },
+                'Overdue': { cls: 'badge-error-global',   label: 'Quá hạn' },
+                'Partial': { cls: 'badge-warning-global', label: 'TT 1 Phần' },
+            };
+
+            tbody.innerHTML = bills.map(b => {
+                const s           = statusMap[b.status] ?? { cls: 'badge-pending-global', label: b.status };
+                // hoaDonThang là số tháng (1–12), năm lấy từ hanTT
+                const monthDisplay = b.month ? `Tháng ${b.month}/${b.year}` : '—';
+                const isPaid      = b.status === 'PAID' || b.status === 'Paid';
+
+                return `
+                    <tr>
+                        <td><strong>#${b.id}</strong></td>
+                        <td>${b.apartment}</td>
+                        <td>${monthDisplay}</td>
+                        <td><strong>${formatCurrency(b.total)}</strong></td>
+                        <td>${b.dueDate}</td>
+                        <td><span class="badge-global ${s.cls}">${s.label}</span></td>
+                        <td>
+                            <div class="admin-table-actions-cell">
+                                <button class="admin-action-btn view-btn" onclick="viewBillDetails(${b.id})" title="Xem chi tiết" style="background-color:var(--color-primary); color: var(--color-bg-primary)"><i class="fa-solid fa-eye"></i></button>
+                                <button class="admin-action-btn" onclick="editBill(${b.id})" title="Sửa" style="background-color:var(--warning-color, #f59e0b); color: var(--color-bg-primary)"><i class="fa-solid fa-pen-to-square"></i></button>
+                                ${!isPaid ? `<button class="admin-action-btn" onclick="markAsPaid(${b.id})" title="Đánh dấu đã TT" style="background-color:var(--status-paid); color: var(--color-bg-primary)"><i class="fa-solid fa-circle-check"></i></button>` : ''}
+                                <button class="admin-action-btn delete-btn" onclick="deleteBill(this)" title="Xóa"><i class="fa-solid fa-trash-can"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterBills() {
+            const search = document.getElementById('searchBills').value.toLowerCase();
+            const month  = document.getElementById('monthFilter').value; // "YYYY-MM"
+            const status = document.getElementById('statusFilter').value;
+
+            const filtered = allBills.filter(b => {
+                const matchSearch = String(b.id).includes(search)
+                    || (b.apartment || '').toLowerCase().includes(search);
+                const matchMonth  = !month  || month === `${b.year}-${String(b.month).padStart(2, '0')}`;
+                const matchStatus = !status || b.status === status;
+                return matchSearch && matchMonth && matchStatus;
+            });
+
+            displayBills(filtered);
+        }
+
+        async function loadApartmentOptions() {
+            // Apartments are now loaded on-demand by populateApartmentDropdown() based on selected status
+        }
+
+        async function populateApartmentDropdown() {
+            const status = document.getElementById('billApartmentType').value;
+            const select = document.getElementById('billApartment');
+
+            if (!status) {
+                select.innerHTML = '<option value="">-- Chọn loại căn hộ trước --</option>';
+                document.getElementById('roomPrice').value = '';
+                calculateTotal();
+                return;
+            }
+
+            select.innerHTML = '<option value="">Đang tải...</option>';
+
+            try {
+                const res = await fetch(
+                    `${BASE_URL}/Apartments/getDepartbyStatus?status=${encodeURIComponent(status)}`,
+                    { headers: getAuthHeaders() }
+                );
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                console.log('Loaded apartments by status:', data);
+
+                if (!data || data.length === 0) {
+                    select.innerHTML = '<option value="">-- Không có căn hộ --</option>';
+                } else {
+                    select.innerHTML = '<option value="">-- Chọn căn hộ --</option>' +
+                        data.map(a =>
+                            `<option value="${a.departID}" data-room-price="${a.roomPrice}">${a.apartment_name}</option>`
+                        ).join('');
+                }
+            } catch (err) {
+                showToast('Không thể tải danh sách căn hộ: ' + err.message, 'error');
+                select.innerHTML = '<option value="">-- Không có dữ liệu --</option>';
+            }
+
+            document.getElementById('roomPrice').value = '';
+            calculateTotal();
+        }
+
+        async function loadApartmentInfo() {
+            const aptSelect  = document.getElementById('billApartment');
+            const aptOpt     = aptSelect.options[aptSelect.selectedIndex];
+            const typeSelect = document.getElementById('billApartmentType');
+
+            // Điền tiền phòng theo loại căn hộ
+            if (typeSelect.value === 'RENT') {
+                document.getElementById('roomPrice').value = aptOpt.getAttribute('data-room-price') ?? 0;
+            } else {
+                document.getElementById('roomPrice').value = 0;
+            }
+
+            // Tự động call API giá dịch vụ và điền internetFee, parkingFee, garbageFee
+            if (Object.keys(servicePrices).length === 0) {
+                await loadServicePrices();
+            }
+            document.getElementById('internetFee').value = servicePrices['INTERNET'] || 0;
+            document.getElementById('parkingFee').value  = servicePrices['PARKING']  || 0;
+            document.getElementById('garbageFee').value  = servicePrices['GARBAGE']  || 0;
+            calculateTotal();
+        }
+
+        async function loadServicePrices() {
+            try {
+                const res = await fetch(`${BASE_URL}/ServicePrices`, { headers: getAuthHeaders() });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+
+                // API trả về array – build map theo serviceType
+                data.forEach(sp => {
+                    servicePrices[sp.serviceType.toUpperCase()] = sp.unitPrice;
+                });
+
+                calculateTotal();
+            } catch (err) {
+                showToast('Không thể tải giá dịch vụ: ' + err.message, 'error');
+            }
+        }
+
+        async function loadAdditionalFees() {
+            const container = document.getElementById('additionalChargesContainer');
+            if (!container) return;
+            container.innerHTML = '<em>Đang tải phí phát sinh...</em>';
+            try {
+                const res = await fetch(`${BASE_URL}/AdditionalFees`, { headers: getAuthHeaders() });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                renderAdditionalCharges(data);
+            } catch (err) {
+                container.innerHTML = '<em style="color:red;">Không thể tải phí phát sinh.</em>';
+                showToast('Không thể tải phí phát sinh: ' + err.message, 'error');
+            }
+        }
+
+        function renderAdditionalCharges(feeList) {
+            const container = document.getElementById('additionalChargesContainer');
+            if (!container) return;
+            container.innerHTML = '';
+            if (!feeList || feeList.length === 0) {
+                container.innerHTML = '<em>Không có phí phát sinh nào.</em>';
+                return;
+            }
+            feeList.forEach(fee => {
+                const row = document.createElement('div');
+                row.className = 'additional-charge-row';
+                row.style.cssText = 'display:flex; align-items:center; gap:8px; margin-bottom:6px;';
+                row.innerHTML = `
+                    <input type="checkbox" class="additional-charge-checkbox"
+                        id="addCharge_${fee.additionalFeeId}"
+                        value="${fee.additionalFeeId}"
+                        data-id="${fee.additionalFeeId}"
+                        data-amount="${fee.amount}"
+                        onchange="calculateTotal()">
+                    <label for="addCharge_${fee.additionalFeeId}">
+                        ${fee.title}
+                        <span style="color:gray; font-size:0.9em;">(${fee.amount.toLocaleString('vi-VN')} VNĐ)</span>
+                    </label>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function calculateElectricity() {
+            const usage  = parseFloat(document.getElementById('electricityUsage').value) || 0;
+            const price  = servicePrices['ELECTRIC'] || servicePrices['ELECTRICITY'] || 0;
+            document.getElementById('electricityAmount').value = usage * price;
+            calculateTotal();
+        }
+
+        function calculateWater() {
+            const usage  = parseFloat(document.getElementById('waterUsage').value) || 0;
+            const price  = servicePrices['WATER'] || 0;
+            document.getElementById('waterAmount').value = usage * price;
+            calculateTotal();
+        }
+
+        function calculateTotal() {
+            const room        = parseFloat(document.getElementById('roomPrice').value)         || 0;
+            const electricity = parseFloat(document.getElementById('electricityAmount').value) || 0;
+            const water       = parseFloat(document.getElementById('waterAmount').value)       || 0;
+            const internet    = parseFloat(document.getElementById('internetFee').value)       || 0;
+            const parking     = parseFloat(document.getElementById('parkingFee').value)        || 0;
+            const garbage     = parseFloat(document.getElementById('garbageFee').value)        || 0;
+
+            // Tính tổng chi phí phát sinh từ các AdditionalFees được chọn
+            let additional = 0;
+            const container = document.getElementById('additionalChargesContainer');
+            if (container) {
+                const checkboxes = container.querySelectorAll('.additional-charge-checkbox');
+                checkboxes.forEach(cb => {
+                    if (cb.checked) {
+                        additional += parseFloat(cb.getAttribute('data-amount')) || 0;
+                    }
+                });
+            }
+
+            document.getElementById('totalAmount').value =
+                room + electricity + water + internet + parking + garbage + additional;
+        }
+
+        async function showCreateBillModal() {
+            document.getElementById('createBillModal').classList.add('active-modal');
+            const today = new Date();
+            document.getElementById('billMonth').value = today.toISOString().substring(0, 7);
+            const dueDate = new Date(today.getFullYear(), today.getMonth() + 1, 10);
+            document.getElementById('billDueDate').value = dueDate.toISOString().substring(0, 10);
+
+            // Reset usage fields
+            document.getElementById('electricityUsage').value = '';
+            document.getElementById('electricityAmount').value = '';
+            document.getElementById('waterUsage').value = '';
+            document.getElementById('waterAmount').value = '';
+            document.getElementById('additionalChargesContainer').innerHTML = '';
+            document.getElementById('roomPrice').value = '';
+
+            loadServicePrices();
+            loadAdditionalFees();
+            populateApartmentDropdown();
+        }
+
+        function closeCreateBillModal() {
+            document.getElementById('createBillModal').classList.remove('active-modal');
+            document.getElementById('createBillForm').reset();
+        }
+
+        async function handleCreateBill(event) {
+            event.preventDefault();
+
+            const tenantApartmentId = parseInt(document.getElementById('billApartment').value);
+            const select = document.getElementById('billApartment');
+            const selectedOpt = select.options[select.selectedIndex];
+            console.log(select.value);
+            if (!tenantApartmentId) {
+                showToast('Vui lòng chọn căn hộ', 'warning');
+                return;
+            }
+
+            const billMonthValue = document.getElementById('billMonth').value; // "YYYY-MM"
+
+            // Lấy danh sách additionalFeeId được chọn
+            const checkedFeeIds = [];
+            const addContainer = document.getElementById('additionalChargesContainer');
+            if (addContainer) {
+                addContainer.querySelectorAll('.additional-charge-checkbox:checked').forEach(cb => {
+                    checkedFeeIds.push(parseInt(cb.value));
+                });
+            }
+            
+
+            const payload = {
+                tenantApartmentId: tenantApartmentId,
+                billMonth:    billMonthValue ? `${billMonthValue}-01T00:00:00` : null,
+                electricNumber: parseFloat(document.getElementById('electricityUsage').value ) || 0,
+                waterNumber:    parseFloat(document.getElementById('waterUsage').value ) || 0,
+                roomFee:        parseFloat(document.getElementById('roomPrice').value)         || 0,
+                internetFee:    parseFloat(document.getElementById('internetFee').value)       || 0,
+                garbageFee:     parseFloat(document.getElementById('garbageFee').value)        || 0,
+                parkingFee:     parseFloat(document.getElementById('parkingFee').value)        || 0,
+                totalAmount:    parseFloat(document.getElementById('totalAmount').value)       || 0,
+                status:         'Unpaid',
+                DepartID :      select.value,
+            };
+
+            try {
+                const res = await fetch(`${BASE_URL}/Bills`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) {
+                    const errText = await res.text();
+                    throw new Error(errText || `HTTP ${res.status}`);
+                }
+
+                // Đọc response text trước, sau đó parse JSON (tránh lỗi khi body rỗng)
+                const responseText = await res.text();
+                let createdBill = null;
+                try {
+                    createdBill = responseText ? JSON.parse(responseText) : null;
+                } catch (_) {
+                    createdBill = null;
+                }
+                console.log('Bills POST response:', createdBill);
+
+                // API có thể trả về: số nguyên trực tiếp, hoặc object có field billId/id
+                let newBillId = null;
+                if (typeof createdBill === 'number') {
+                    newBillId = createdBill;
+                } else if (createdBill && typeof createdBill === 'object') {
+                    newBillId = createdBill.billId ?? createdBill.BillId ?? createdBill.id ?? createdBill.Id ?? null;
+                }
+
+                console.log('newBillId:', newBillId, '| checkedFeeIds:', checkedFeeIds);
+
+                // Liên kết các AdditionalFees đã chọn với hóa đơn vừa tạo
+                if (checkedFeeIds.length > 0) {
+                    if (!newBillId) {
+                        showToast('Tạo hóa đơn thành công, nhưng không lấy được ID để liên kết phí phát sinh.', 'warning');
+                    } else {
+                        const linkResults = await Promise.all(
+                            checkedFeeIds.map(additionalFeeId =>
+                                fetch(`${BASE_URL}/BillAdditionalFees`, {
+                                    method: 'POST',
+                                    headers: getAuthHeaders(),
+                                    body: JSON.stringify({ billId: newBillId, additionalFeeId })
+                                }).then(async r => {
+                                    if (!r.ok) {
+                                        const t = await r.text();
+                                        console.error(`BillAdditionalFees lỗi (feeId=${additionalFeeId}):`, t);
+                                        return { ok: false, feeId: additionalFeeId, err: t };
+                                    }
+                                    return { ok: true, feeId: additionalFeeId };
+                                }).catch(e => {
+                                    console.error(`BillAdditionalFees exception (feeId=${additionalFeeId}):`, e);
+                                    return { ok: false, feeId: additionalFeeId, err: e.message };
+                                })
+                            )
+                        );
+                        const failed = linkResults.filter(r => !r.ok);
+                        if (failed.length > 0) {
+                            showToast(`Cảnh báo: ${failed.length} phí phát sinh chưa liên kết được (xem console).`, 'warning');
+                        }
+                    }
+                }
+
+                showToast('Tạo hóa đơn thành công!', 'success');
+                closeCreateBillModal();
+                loadBills();
+            } catch (err) {
+                showToast('Lỗi tạo hóa đơn: ' + err.message, 'error');
+            }
+        }
+
+        function showBulkCreateModal() {
+            document.getElementById('bulkCreateModal').classList.add('active-modal');
+            const today = new Date();
+            document.getElementById('bulkMonth').value = today.toISOString().substring(0, 7);
+            const dueDate = new Date(today.getFullYear(), today.getMonth() + 1, 10);
+            document.getElementById('bulkDueDate').value = dueDate.toISOString().substring(0, 10);
+        }
+
+        function closeBulkCreateModal() {
+            document.getElementById('bulkCreateModal').classList.remove('active-modal');
+            document.getElementById('bulkCreateForm').reset();
+        }
+
+        async function handleBulkCreate(event) {
+            event.preventDefault();
+            const scope = document.getElementById('bulkScope').value;
+            const scopeText = scope === 'ALL' ? 'tất cả căn hộ' : (scope === 'OWNED' ? 'căn hộ đã mua' : 'căn hộ thuê');
+            
+            if (confirm(`Bạn có chắc chắn muốn tạo hóa đơn cho ${scopeText}?`)) {
+                showToast('Đang tạo hóa đơn hàng loạt...', 'info');
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                showToast('Đã tạo thành công 132 hóa đơn!', 'success');
+                closeBulkCreateModal();
+                loadBills();
+            }
+        }
+
+        async function viewBillDetails(id) {
+            const content = document.getElementById('billDetailsContent');
+            content.innerHTML = '<div style="text-align:center; padding: var(--spacing-xl);"><div class="spinner-global" style="margin: 0 auto;"></div></div>';
+            document.getElementById('viewBillModal').classList.add('active-modal');
+
+            let detail;
+            try {
+                const res = await fetch(
+                    `${BASE_URL}/Bills/Bills/get_detail_bill_byid_admin?billId=${id}`,
+                    { headers: getAuthHeaders() }
+                );
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                detail = await res.json();
+            } catch (err) {
+                content.innerHTML = `<p style="color:red;">Lỗi tải chi tiết hóa đơn: ${err.message}</p>`;
+                return;
+            }
+
+            const statusMap = {
+                'Paid':    { cls: 'badge-paid-global',    label: 'Đã thanh toán' },
+                'PAID':    { cls: 'badge-paid-global',    label: 'Đã thanh toán' },
+                'Unpaid':  { cls: 'badge-overdue-global', label: 'Chưa thanh toán' },
+                'PENDING': { cls: 'badge-overdue-global', label: 'Chưa thanh toán' },
+                'Partial': { cls: 'badge-warning-global', label: 'Thanh toán 1 phần' },
+                'Overdue': { cls: 'badge-error-global',   label: 'Quá hạn' },
+                'OVERDUE': { cls: 'badge-error-global',   label: 'Quá hạn' },
+            };
+            const s      = statusMap[detail.status] ?? { cls: 'badge-pending-global', label: detail.status ?? '—' };
+            const isPaid = detail.status === 'Paid' || detail.status === 'PAID';
+
+            const fmtDate = (iso) => {
+                if (!iso) return '—';
+                const d = new Date(iso);
+                return d.getFullYear() > 1 ? d.toLocaleDateString('vi-VN') : '—';
+            };
+            const fmtMonth = (iso) => {
+                if (!iso) return '—';
+                const d = new Date(iso);
+                return d.getFullYear() > 1 ? `Tháng ${d.getMonth() + 1}/${d.getFullYear()}` : '—';
+            };
+
+            const row = (label, val) =>
+                `<div>
+                    <p style="margin:0; font-size:.8em; color:#888; font-weight:600; text-transform:uppercase; letter-spacing:.5px;">${label}</p>
+                    <p style="margin:4px 0 0; font-size:1em;">${val}</p>
+                 </div>`;
+
+            // Render danh sách phí phát sinh
+            const additionalFees = detail.additionalFees ?? [];
+            const additionalFeesHtml = additionalFees.length > 0
+                ? `
+                    <hr style="border:none; border-top:1px solid #e0e0e0; margin:0;">
+                    <h4 style="margin:0;"><i class="fa-solid fa-plus-circle" style="color:var(--color-primary);"></i> Phí Phát Sinh</h4>
+                    <div style="display:flex; flex-direction:column; gap:6px;">
+                        ${additionalFees.map(fee => `
+                            <div style="display:flex; justify-content:space-between; align-items:center;
+                                        padding:8px 12px; background:var(--color-bg-secondary,#f8f9fa);
+                                        border-radius:6px; border-left:3px solid var(--color-primary,#2563eb);">
+                                <span>
+                                    <strong>${fee.title ?? '—'}</strong>
+                                    <span style="font-size:.8em; color:#888; margin-left:8px;">(${fmtDate(fee.createdAt)})</span>
+                                </span>
+                                <strong style="color:var(--color-primary,#2563eb);">${formatCurrency(fee.amount ?? 0)}</strong>
+                            </div>
+                        `).join('')}
+                    </div>
+                `
+                : `
+                    <hr style="border:none; border-top:1px solid #e0e0e0; margin:0;">
+                    <p style="margin:0; color:#888; font-style:italic;"><i class="fa-solid fa-circle-info"></i> Không có phí phát sinh</p>
+                `;
+
+            // Fetch đơn giá mới nhất từ API để tính tiền điện/nước
+            let _viewServicePrices = {};
+            try {
+                const spRes = await fetch(`${BASE_URL}/ServicePrices`, { headers: getAuthHeaders() });
+                if (spRes.ok) {
+                    const spData = await spRes.json();
+                    spData.forEach(sp => {
+                        // API trả về array, không có 'isActive' – lưu tất cả
+                        _viewServicePrices[sp.serviceType.toUpperCase()] = sp.unitPrice;
+                    });
+                }
+            } catch (_) {}
+
+            const _elecPrice  = _viewServicePrices['ELECTRIC']  || 0;
+            const _waterPrice = _viewServicePrices['WATER'] || 0;
+            const _elecUsage  = detail.electricNumber ?? 0;
+            const _waterUsage = detail.waterNumber    ?? 0;
+            const _elecAmount  = _elecUsage  * _elecPrice;
+            const _waterAmount = _waterUsage * _waterPrice;
+
+            content.innerHTML = `
+                <div style="display:grid; gap:var(--spacing-lg);">
+
+                    <!-- Thông tin chung -->
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--spacing-md);">
+                        ${row('Mã hóa đơn',   `<strong>#${detail.billId ?? '—'}</strong>`)}
+                        ${row('Mã căn hộ',     `#${detail.departID ?? '—'}`)}
+                        ${row('Tháng hóa đơn', fmtMonth(detail.billMonth))}
+                        ${row('Ngày tạo',      fmtDate(detail.createdAt))}
+                        ${row('Trạng thái',    `<span class="badge-global ${s.cls}">${s.label}</span>`)}
+                    </div>
+
+                    <hr style="border:none; border-top:1px solid #e0e0e0; margin:0;">
+                    <h4 style="margin:0;"><i class="fa-solid fa-file-invoice-dollar" style="color:var(--color-primary);"></i> Chi Tiết Phí</h4>
+
+                    <!-- Chi tiết các khoản phí -->
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--spacing-md);">
+                        ${row('Tiền phòng',  formatCurrency(detail.roomFee    ?? 0))}
+                        ${row('Tiền điện',   `${_elecUsage} kWh &times; ${formatCurrency(_elecPrice)} = <strong>${formatCurrency(_elecAmount)}</strong>`)}
+                        ${row('Tiền nước',   `${_waterUsage} m³ &times; ${formatCurrency(_waterPrice)} = <strong>${formatCurrency(_waterAmount)}</strong>`)}
+                        ${row('Internet',    formatCurrency(detail.internetFee ?? 0))}
+                        ${row('Gửi xe',      formatCurrency(detail.parkingFee  ?? 0))}
+                        ${row('Tiền rác',    formatCurrency(detail.garbageFee  ?? 0))}
+                    </div>
+
+                    <!-- Phí phát sinh -->
+                    ${additionalFeesHtml}
+
+                    <!-- Tổng tiền -->
+                    <div style="background:var(--color-bg-secondary,#f8f9fa); border-radius:8px;
+                                padding:var(--spacing-md); display:flex; justify-content:space-between; align-items:center;">
+                        <strong style="font-size:1em;">Tổng Tiền</strong>
+                        <strong style="font-size:1.3em; color:var(--color-primary,#2563eb);">${formatCurrency(detail.totalAmount ?? 0)}</strong>
+                    </div>
+                </div>
+            `;
+        }
+
+        function closeViewBillModal() {
+            document.getElementById('viewBillModal').classList.remove('active-modal');
+        }
+
+        async function markAsPaid(id) {
+            if (!confirm('Xác nhận hóa đơn này đã được thanh toán?')) return;
+
+            try {
+                const res = await fetch(`${BASE_URL}/Bills/${id}`, {
+                    method: 'PUT',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ status: 'Paid' })
+                });
+                if (!res.ok) {
+                    const errText = await res.text();
+                    throw new Error(errText || `HTTP ${res.status}`);
+                }
+
+                // Cập nhật local state – không cần reload toàn bộ từ API
+                const bill = allBills.find(b => b.id === id);
+                if (bill) bill.status = 'Paid';
+
+                updateStatistics();
+                displayBills(allBills); // re-render để ẩn nút xác nhận thanh toán
+                showToast('Đã cập nhật trạng thái thanh toán!', 'success');
+            } catch (err) {
+                showToast('Lỗi cập nhật: ' + err.message, 'error');
+            }
+        }
+
+        async function deleteBill(btn) {
+            const row     = btn.closest('tr');
+            const firstTd = row.querySelector('td:first-child');
+            const id      = parseInt(firstTd.textContent.trim().substring(1)); // bỏ ký tự '#'
+
+            if (!confirm(`Bạn có chắc chắn muốn xóa hóa đơn #${id}?`)) return;
+
+            try {
+                const res = await fetch(`${BASE_URL}/Bills/${id}`, {
+                    method:  'DELETE',
+                    headers: getAuthHeaders()
+                });
+                if (!res.ok) {
+                    const errText = await res.text();
+                    throw new Error(errText || `HTTP ${res.status}`);
+                }
+
+                // Xóa khỏi mảng cục bộ
+                allBills = allBills.filter(b => b.id !== id);
+                // Xóa dòng trực tiếp trên DOM
+                row.remove();
+                updateStatistics();
+                showToast('Đã xóa hóa đơn thành công!', 'success');
+            } catch (err) {
+                showToast('Lỗi xóa hóa đơn: ' + err.message, 'error');
+            }
+        }
+
+        function exportBills() {
+            if (typeof XLSX === 'undefined') {
+                showToast('Thư viện xuất Excel chưa sẵn sàng, vui lòng thử lại.', 'error');
+                return;
+            }
+
+            // Lấy dữ liệu đang hiển thị theo bộ lọc hiện tại
+            const search = document.getElementById('searchBills').value.toLowerCase();
+            const month  = document.getElementById('monthFilter').value;
+            const status = document.getElementById('statusFilter').value;
+
+            const bills = allBills.filter(b => {
+                const matchSearch = String(b.id).includes(search)
+                    || (b.apartment || '').toLowerCase().includes(search);
+                const matchMonth  = !month  || month === `${b.year}-${String(b.month).padStart(2, '0')}`;
+                const matchStatus = !status || b.status === status;
+                return matchSearch && matchMonth && matchStatus;
+            });
+
+            if (bills.length === 0) {
+                showToast('Không có dữ liệu để xuất.', 'warning');
+                return;
+            }
+
+            const statusLabels = {
+                'PAID':    'Đã thanh toán',
+                'Paid':    'Đã thanh toán',
+                'Unpaid':  'Chưa thanh toán',
+                'PENDING': 'Chưa thanh toán',
+                'OVERDUE': 'Quá hạn',
+                'Overdue': 'Quá hạn',
+                'Partial': 'Thanh toán 1 phần',
+            };
+
+            // ── 1. Xây dựng dữ liệu bảng ──
+            const headers = [
+                'Mã HĐ',
+                'Căn Hộ',
+                'Tháng HĐ',
+                'Hạn Thanh Toán',
+                'Tổng Tiền (VNĐ)',
+                'Trạng Thái',
+            ];
+
+            const rows = bills.map(b => [
+                b.id,
+                b.apartment ?? '—',
+                b.month ? `Tháng ${b.month}/${b.year}` : '—',
+                b.dueDate ?? '—',
+                b.total ?? 0,
+                statusLabels[b.status] ?? b.status,
+            ]);
+
+            const wsData = [headers, ...rows];
+
+            // ── 2. Tạo worksheet ──
+            const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+            // Thiết lập độ rộng cột
+            ws['!cols'] = [
+                { wch: 8  },   // Mã HĐ
+                { wch: 28 },   // Căn Hộ
+                { wch: 14 },   // Tháng HĐ
+                { wch: 18 },   // Hạn Thanh Toán
+                { wch: 22 },   // Tổng Tiền
+                { wch: 20 },   // Trạng Thái
+            ];
+
+            // Freeze hàng tiêu đề
+            ws['!freeze'] = { xSplit: 0, ySplit: 1 };
+
+            // Định dạng cột "Tổng Tiền" (cột E, index 4) thành số
+            const currencyFmt = '#,##0';
+            rows.forEach((_, rowIdx) => {
+                const cellAddr = XLSX.utils.encode_cell({ r: rowIdx + 1, c: 4 });
+                if (ws[cellAddr]) {
+                    ws[cellAddr].t = 'n';
+                    ws[cellAddr].z = currencyFmt;
+                }
+            });
+
+            // ── 3. Thêm autofilter cho toàn bộ bảng ──
+            const lastRow  = bills.length;      // dữ liệu bắt đầu từ row 1 (0-indexed)
+            const lastCol  = headers.length - 1;
+            ws['!autofilter'] = {
+                ref: `A1:${XLSX.utils.encode_cell({ r: 0, c: lastCol })}`,
+            };
+
+            // ── 4. Tạo workbook + sheet ──
+            const wb = XLSX.utils.book_new();
+            wb.Props = {
+                Title:       'Danh Sách Hóa Đơn',
+                Author:      'Hệ Thống Quản Lý Chung Cư',
+                CreatedDate: new Date(),
+            };
+            XLSX.utils.book_append_sheet(wb, ws, 'Hóa Đơn');
+
+            // ── 5. Xuất file ──
+            const today    = new Date();
+            const datePart = today.toISOString().substring(0, 10).replace(/-/g, '');
+            const fileName = `HoaDon_${datePart}.xlsx`;
+
+            XLSX.writeFile(wb, fileName, { compression: true });
+            showToast(`Xuất thành công ${bills.length} hóa đơn → ${fileName}`, 'success');
+        }
+
+        function refreshBills() {
+            loadBills().then(() => showToast('Đã cập nhật!', 'success'));
+        }
+
+        /* =========================================================
+           EDIT BILL – helper calculations
+           ========================================================= */
+        function editCalcElectricity() {
+            const usage = parseFloat(document.getElementById('editElectricityUsage').value) || 0;
+            const price = editBillServicePrices['ELECTRIC'] || editBillServicePrices['ELECTRICITY'] || 0;
+            document.getElementById('editElectricityAmount').value = usage * price;
+            editCalcTotal();
+        }
+
+        function editCalcWater() {
+            const usage = parseFloat(document.getElementById('editWaterUsage').value) || 0;
+            const price = editBillServicePrices['WATER'] || 0;
+            document.getElementById('editWaterAmount').value = usage * price;
+            editCalcTotal();
+        }
+
+        function editCalcTotal() {
+            const room     = parseFloat(document.getElementById('editRoomFee').value)           || 0;
+            const elec     = parseFloat(document.getElementById('editElectricityAmount').value) || 0;
+            const water    = parseFloat(document.getElementById('editWaterAmount').value)       || 0;
+            const internet = parseFloat(document.getElementById('editInternetFee').value)       || 0;
+            const parking  = parseFloat(document.getElementById('editParkingFee').value)        || 0;
+            const garbage  = parseFloat(document.getElementById('editGarbageFee').value)        || 0;
+            document.getElementById('editTotalAmount').value = room + elec + water + internet + parking + garbage;
+        }
+
+        /* =========================================================
+           EDIT BILL – open modal, fetch detail + apartments
+           ========================================================= */
+        async function editBill(id) {
+            // Reset & open modal immediately so user sees a loading state
+            document.getElementById('editBillId').value = id;
+            document.getElementById('editApartmentSelect').innerHTML = '<option value="">Đang tải...</option>';
+            document.getElementById('editBillForm').reset();
+            document.getElementById('editBillId').value = id;
+            document.getElementById('editBillModal').classList.add('active-modal');
+
+            // 1) Load service prices (once per session)
+            if (Object.keys(editBillServicePrices).length === 0) {
+                try {
+                    const spRes = await fetch(`${BASE_URL}/ServicePrices`, { headers: getAuthHeaders() });
+                    if (spRes.ok) {
+                        const spData = await spRes.json();
+                        spData.forEach(sp => {
+                            // API trả về array, không có 'isActive' – lưu tất cả
+                            editBillServicePrices[sp.serviceType.toUpperCase()] = sp.unitPrice;
+                        });
+                    }
+                } catch (_) { /* ignore */ }
+            }
+
+            // 2) Load apartments list (once per session)
+            if (editApartmentsList.length === 0) {
+                try {
+                    const apRes = await fetch(`${BASE_URL}/Apartments`, { headers: getAuthHeaders() });
+                    if (apRes.ok) editApartmentsList = await apRes.json();
+                } catch (err) {
+                    showToast('Không thể tải danh sách căn hộ: ' + err.message, 'error');
+                }
+            }
+
+            // 3) Fetch full bill detail from GET /api/Bills/{id}
+            let detail = null;
+            try {
+                const detRes = await fetch(`${BASE_URL}/Bills/${id}`, { headers: getAuthHeaders() });
+                if (!detRes.ok) throw new Error(`HTTP ${detRes.status}`);
+                detail = await detRes.json();
+            } catch (err) {
+                showToast('Không thể tải chi tiết hóa đơn: ' + err.message, 'error');
+                closeEditBillModal();
+                return;
+            }
+
+            // 4) Populate apartment select – value = departID (apartment primary key)
+            const aptSelect = document.getElementById('editApartmentSelect');
+            aptSelect.innerHTML = '<option value="">-- Chọn căn hộ --</option>' +
+                editApartmentsList.map(a => {
+                    const aptId   = a.departID ?? a.DepartID ?? a.apartmentId ?? a.ApartmentId ?? '';
+                    const aptName = a.apartment_name ?? a.ApartmentName ?? a.name ?? `ID ${aptId}`;
+                    // Pre-select: khớp departID trả về từ GET /Bills/{id}
+                    const detailDptId = detail.departID ?? detail.DepartID ?? detail.tenantApartmentId ?? null;
+                    const isSelected  = detailDptId !== null && String(aptId) === String(detailDptId);
+                    return `<option value="${aptId}" ${isSelected ? 'selected' : ''}>${aptName}</option>`;
+                }).join('');
+
+            // 5) Pre-fill form fields from fetched detail
+            const billMonthRaw = detail.billMonth ?? detail.BillMonth ?? null;
+            if (billMonthRaw) {
+                const d = new Date(billMonthRaw);
+                const yyyy = d.getFullYear();
+                const mm   = String(d.getMonth() + 1).padStart(2, '0');
+                document.getElementById('editBillMonth').value = `${yyyy}-${mm}`;
+            }
+
+            const dueDateRaw = detail.hanTT ?? detail.HanTT ?? detail.dueDate ?? null;
+            if (dueDateRaw) {
+                const due = new Date(dueDateRaw);
+                if (due.getFullYear() > 1) {
+                    document.getElementById('editBillDueDate').value = due.toISOString().substring(0, 10);
+                }
+            }
+
+            document.getElementById('editRoomFee').value           = detail.roomFee      ?? detail.RoomFee      ?? 0;
+            // electricNumber / waterNumber là số kWh/m³ sử dụng, fill vào ô usage rồi tính thành tiền
+            document.getElementById('editElectricityUsage').value  = detail.electricNumber ?? detail.ElectricNumber ?? '';
+            document.getElementById('editWaterUsage').value        = detail.waterNumber    ?? detail.WaterNumber    ?? '';
+            editCalcElectricity();
+            editCalcWater();
+            document.getElementById('editInternetFee').value       = detail.internetFee  ?? detail.InternetFee  ?? 0;
+            document.getElementById('editParkingFee').value        = detail.parkingFee   ?? detail.ParkingFee   ?? 0;
+            document.getElementById('editGarbageFee').value        = detail.garbageFee   ?? detail.GarbageFee   ?? 0;
+            document.getElementById('editTotalAmount').value       = detail.totalAmount   ?? detail.TotalAmount  ?? 0;
+
+            // Status – map API values to select options
+            const rawStatus = detail.status ?? detail.Status ?? 'Unpaid';
+            const statusNorm = rawStatus === 'PAID' ? 'Paid'
+                             : rawStatus === 'PENDING' ? 'Unpaid'
+                             : rawStatus === 'OVERDUE' ? 'Unpaid'
+                             : rawStatus; // Paid / Unpaid / Partial
+            document.getElementById('editStatus').value = statusNorm;
+        }
+
+        function closeEditBillModal() {
+            document.getElementById('editBillModal').classList.remove('active-modal');
+            document.getElementById('editBillForm').reset();
+        }
+
+        /* =========================================================
+           EDIT BILL – submit PUT /api/Bills/{id}
+           ========================================================= */
+        async function handleUpdateBill(event) {
+            event.preventDefault();
+
+            const id              = document.getElementById('editBillId').value;
+            const billMonthValue  = document.getElementById('editBillMonth').value;  // "YYYY-MM"
+            const aptId           = document.getElementById('editApartmentSelect').value;
+
+            const payload = {
+                // billId KHÔNG gửi trong body – đã nằm trong URL path
+                departID:       aptId ? parseInt(aptId) : null,
+                billMonth:      billMonthValue ? `${billMonthValue}-01T00:00:00.000Z` : null,
+                // electricNumber / waterNumber = thành tiền (không phải số kWh/m³)
+                electricNumber: parseFloat(document.getElementById('editElectricityAmount').value) || 0,
+                waterNumber:    parseFloat(document.getElementById('editWaterAmount').value)        || 0,
+                roomFee:        parseFloat(document.getElementById('editRoomFee').value)            || 0,
+                internetFee:    parseFloat(document.getElementById('editInternetFee').value)        || 0,
+                garbageFee:     parseFloat(document.getElementById('editGarbageFee').value)         || 0,
+                parkingFee:     parseFloat(document.getElementById('editParkingFee').value)         || 0,
+                totalAmount:    parseFloat(document.getElementById('editTotalAmount').value)        || 0,
+                createdAt:      new Date().toISOString(),
+                status:         document.getElementById('editStatus').value,   // Unpaid | Partial | Paid
+            };
+
+            try {
+                const res = await fetch(`${BASE_URL}/Bills/${id}`, {
+                    method:  'PUT',
+                    headers: getAuthHeaders(),
+                    body:    JSON.stringify(payload)
+                });
+                if (!res.ok) {
+                    const errText = await res.text();
+                    throw new Error(errText || `HTTP ${res.status}`);
+                }
+                showToast('Cập nhật hóa đơn thành công!', 'success');
+                closeEditBillModal();
+                loadBills();
+            } catch (err) {
+                showToast('Lỗi cập nhật: ' + err.message, 'error');
+            }
+        }
+
+        function checkAuth() {
+            const token = authService.getToken();
+            const userRole = authService.getUserRole();
+            if (!token || userRole !== 'ADMIN') {
+                window.location.href = '../login.html';
+                return false;
+            }
+            return true;
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            if (checkAuth()) {
+                const today = new Date();
+                document.getElementById('monthFilter').value = today.toISOString().substring(0, 7);
+                loadBills();
+            }
+        });
+    </script>
+</body>
+</html>
